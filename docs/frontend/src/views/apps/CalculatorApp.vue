@@ -852,4 +852,22 @@ watch([() => calculator.display, expression], async () => {
     transition: none;
   }
 }
+
+/* TS Tablet: liggend scherm. De gewone modus gebruikt dezelfde brede toetsen als de
+   wetenschappelijke modus (ronde toetsen op volle breedte passen niet in de hoogte). */
+.calculator-app:not(.calculator-app--scientific) .calculator-display {
+  flex: 1;
+  min-height: 0;
+}
+
+.calculator-app:not(.calculator-app--scientific) .calculator-basic-pad {
+  gap: 9px;
+}
+
+.calculator-app:not(.calculator-app--scientific) .calculator-key--basic {
+  height: 66px;
+  aspect-ratio: auto;
+  border-radius: 999px;
+  font-size: 29px;
+}
 </style>

@@ -5,7 +5,7 @@ use_experimental_fxv2_oal 'yes'
 
 author 'TroyScripts (gebaseerd op Sky Phone van Sky-Systems, GPL-3.0)'
 description 'TS Tablet'
-version '0.1.1'
+version '0.1.2'
 
 
 shared_scripts {
