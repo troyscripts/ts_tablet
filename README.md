@@ -21,6 +21,17 @@ TS Tablet is geen officieel product van Sky-Systems.
 
 Meer details: [INSTALL.md](INSTALL.md).
 
+## Updates en changelog
+
+Alle versies en wijzigingen staan op de TroyScripts changelog-site:
+<https://troyscripts.github.io/troyscripts-changelog/scripts/ts_tablet/>
+
+Bij het starten controleert de tablet daar of er een nieuwe versie is en meldt
+dat in de serverconsole. Downloaden doe je via
+[GitHub Releases](https://github.com/troyscripts/ts_tablet/releases/latest).
+Wil je geen versiecheck, zet dan `Config.UpdateCheck.Enabled = false` in
+`config/config.lua`.
+
 ## Mappen
 
 - De hoofdmap is de FiveM-resource zelf.
@@ -54,3 +65,8 @@ Free, open-source FiveM tablet by TroyScripts, based on
 licensed under GPL-3.0. See [NOTICE.md](NOTICE.md). Not affiliated with or
 endorsed by Sky-Systems. The repository root is the resource; the frontend
 source is in `docs/frontend` (build with `npx pnpm@12.16.1 build`).
+
+Changelog and versions: <https://troyscripts.github.io/troyscripts-changelog/en/scripts/ts_tablet/>.
+On start the resource checks that site for a newer version (disable with
+`Config.UpdateCheck.Enabled = false`). Downloads:
+[GitHub Releases](https://github.com/troyscripts/ts_tablet/releases/latest).
