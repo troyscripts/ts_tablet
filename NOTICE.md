@@ -23,7 +23,7 @@ Started 2026-12-08:
   server configures its own vehicle model.
 - Removed the `provide 'lb-phone'` (and other phone) aliases from the
   manifest, so TS Tablet can run next to a phone resource.
-- Update check now points to the TroyScripts release page.
+- Update check now uses the TroyScripts changelog site (api/versions.json) and can be turned off with Config.UpdateCheck.
 - Tablet layout: landscape 1180x820 screen with a CSS bezel instead of the
   phone frame images, tablet is centred on screen, home screen grid 8x5
   with a 6-slot dock, hardware buttons on the top edge.

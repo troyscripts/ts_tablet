@@ -27,6 +27,12 @@ Config.PhoneConfigurator = {
     Enabled = true,
 }
 
+-- TS Tablet: version check through the TroyScripts changelog site
+-- (https://troyscripts.github.io/troyscripts-changelog/). false = no check.
+Config.UpdateCheck = {
+    Enabled = true,
+}
+
 -- Fixed server permissions. These values remain authoritative even while the
 -- Phone Configurator is enabled and are intentionally not shown in its panel.
 -- Same ACE group convention as the Jobs resources: "admin" -> "group.admin".
