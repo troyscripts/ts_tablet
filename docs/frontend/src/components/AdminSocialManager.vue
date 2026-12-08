@@ -404,7 +404,7 @@ watch(
 .admin-social__pagination :deep(.sky-button) {
   color: var(--sky-button-text, #fff);
   min-height: var(--sky-touch-target);
-  border-radius: 3px;
+  border-radius: 8px;
   font-size: 12px;
 }
 .admin-social__accounts {
@@ -449,7 +449,7 @@ watch(
 .admin-social__thumbnail {
   width: 30px;
   height: 30px;
-  border-radius: 3px;
+  border-radius: 8px;
   object-fit: cover;
 }
 .admin-social__post-title {
@@ -475,7 +475,7 @@ watch(
   width: 100%;
   max-height: 300px;
   object-fit: contain;
-  border-radius: 3px;
+  border-radius: 8px;
 }
 .admin-social__media audio {
   width: 100%;

@@ -61,7 +61,7 @@ Config.Phone = {
         Control = 19, -- INPUT_CHARACTER_WHEEL (Left Alt by default); a GTA control ID, not a keyboard key
     },
     DevelopmentCommand = true,
-    DeviceName = "iFruit Phone",
+    DeviceName = "TS Tablet",
 }
 
 -- Server-wide availability for bundled apps. Set an entry to false to hide it

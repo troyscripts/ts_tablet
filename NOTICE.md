@@ -24,6 +24,7 @@ Started 2026-12-08:
 - Removed the `provide 'lb-phone'` (and other phone) aliases from the
   manifest, so TS Tablet can run next to a phone resource.
 - Update check now uses the TroyScripts changelog site (api/versions.json) and can be turned off with Config.UpdateCheck.
+- In-game configurator (admin panel) restyled to the TroyScripts house style; default device name is now "TS Tablet".
 - Tablet layout: landscape 1180x820 screen with a CSS bezel instead of the
   phone frame images, tablet is centred on screen, home screen grid 8x5
   with a 6-slot dock, hardware buttons on the top edge.

@@ -15,7 +15,7 @@
 }
 .sky-admin-records > li {
   min-width: 0;
-  border-radius: 3px;
+  border-radius: 8px;
   background: var(--admin-panel-raised, var(--sky-surface-muted));
 }
 .sky-admin-records > li:hover {

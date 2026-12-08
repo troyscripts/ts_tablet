@@ -324,7 +324,7 @@ watch(
 }
 .admin-activity__pagination :deep(.sky-button) {
   color: var(--sky-button-text, #fff);
-  border-radius: 3px;
+  border-radius: 8px;
   min-height: var(--sky-touch-target);
   font-size: 12px;
 }

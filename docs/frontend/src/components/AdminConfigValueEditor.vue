@@ -1285,13 +1285,13 @@ function mapEntryStructure(
 .config-structured-editor {
   min-width: 0;
   overflow: hidden;
-  border-radius: calc(4 * var(--admin-unit));
-  background: #121413;
+  border-radius: calc(10 * var(--admin-unit));
+  background: #0c121c;
   outline: calc(1 * var(--admin-unit)) solid rgba(255, 255, 255, 0.065);
 }
 
 .config-structured-editor.is-nested {
-  background: #0f1110;
+  background: #0a0f18;
 }
 
 .config-structured-editor.is-fixed-table {
@@ -1345,7 +1345,7 @@ function mapEntryStructure(
   gap: calc(3 * var(--admin-unit));
   overflow-x: auto;
   padding: calc(6 * var(--admin-unit)) calc(7 * var(--admin-unit)) 0;
-  background: #0c0e0d;
+  background: #080c13;
   scrollbar-color: var(--admin-muted) transparent;
   scrollbar-width: thin;
 }
@@ -1356,7 +1356,7 @@ function mapEntryStructure(
 }
 
 .config-structured-editor__tabs::-webkit-scrollbar-thumb {
-  border-radius: calc(3 * var(--admin-unit));
+  border-radius: calc(9 * var(--admin-unit));
   background: var(--admin-muted);
 }
 
@@ -1377,7 +1377,7 @@ function mapEntryStructure(
 .config-structured-editor .config-structured-editor__tabs > button:hover,
 .config-structured-editor .config-structured-editor__tabs > button.is-active {
   color: var(--admin-text);
-  background: #171918;
+  background: #0f1624;
 }
 
 .config-structured-editor .config-structured-editor__tabs > button.is-active {
@@ -1392,7 +1392,7 @@ function mapEntryStructure(
 
 .config-structured-editor__tab-panel {
   min-width: 0;
-  background: #0f1110;
+  background: #0a0f18;
 }
 
 .config-structured-editor__tab-description {
@@ -1416,7 +1416,7 @@ function mapEntryStructure(
   justify-content: space-between;
   gap: calc(8 * var(--admin-unit));
   padding: calc(5 * var(--admin-unit)) calc(7 * var(--admin-unit));
-  background: #141615;
+  background: #0d141f;
 }
 
 .config-structured-editor__tab-panel-actions strong {
@@ -1433,10 +1433,10 @@ function mapEntryStructure(
 .config-structured-editor input,
 .config-value-input {
   border: 0;
-  border-radius: calc(3 * var(--admin-unit));
+  border-radius: calc(9 * var(--admin-unit));
   outline: calc(1 * var(--admin-unit)) solid rgba(255, 255, 255, 0.075);
   color: var(--admin-text);
-  background: #1a1c1b;
+  background: #101928;
   font: inherit;
   font-size: calc(9 * var(--admin-unit));
 }
@@ -1453,7 +1453,7 @@ function mapEntryStructure(
 }
 
 .config-structured-editor button:hover:not(:disabled) {
-  background: #222423;
+  background: #152134;
 }
 
 .config-structured-editor button:disabled,
@@ -1473,7 +1473,7 @@ function mapEntryStructure(
 .config-structured-editor__properties {
   display: grid;
   gap: calc(1 * var(--admin-unit));
-  background: #0d0f0d;
+  background: #090d15;
 }
 
 .config-structured-editor__row,
@@ -1485,7 +1485,7 @@ function mapEntryStructure(
   align-items: center;
   gap: calc(6 * var(--admin-unit));
   padding: calc(5 * var(--admin-unit)) calc(6 * var(--admin-unit));
-  background: #151716;
+  background: #0d1521;
 }
 
 .config-structured-editor__property {
@@ -1514,8 +1514,8 @@ function mapEntryStructure(
 .config-structured-editor__property.has-structured-value.is-expanded {
   background: linear-gradient(
     90deg,
-    color-mix(in srgb, var(--admin-green) 7%, #1a1d1a),
-    #181b18 58%
+    color-mix(in srgb, var(--admin-green) 7%, #111a29),
+    #101826 58%
   );
 }
 
@@ -1582,7 +1582,7 @@ function mapEntryStructure(
   justify-content: flex-start;
   padding: 0 calc(7 * var(--admin-unit));
   outline: 0;
-  color: #c9cec9;
+  color: #afc4e8;
   background: transparent;
 }
 
@@ -1601,7 +1601,7 @@ function mapEntryStructure(
 .config-structured-editor__field-copy strong {
   overflow: hidden;
   min-width: 0;
-  color: #c9cec9;
+  color: #afc4e8;
   font-size: calc(9 * var(--admin-unit));
   font-weight: 600;
   text-overflow: ellipsis;
@@ -1754,7 +1754,7 @@ function mapEntryStructure(
   display: inline-flex;
   align-items: center;
   padding: 0 calc(7 * var(--admin-unit));
-  border-radius: calc(3 * var(--admin-unit));
+  border-radius: calc(9 * var(--admin-unit));
   outline: calc(1 * var(--admin-unit)) solid rgba(255, 255, 255, 0.055);
   color: var(--admin-muted);
   background: rgba(255, 255, 255, 0.025);
@@ -1832,7 +1832,7 @@ function mapEntryStructure(
   position: absolute;
   inset: 0;
   border-radius: calc(999 * var(--admin-unit));
-  background: #393d39;
+  background: #243758;
 }
 
 .config-value-toggle i::after {
@@ -1843,7 +1843,7 @@ function mapEntryStructure(
   width: calc(12 * var(--admin-unit));
   height: calc(12 * var(--admin-unit));
   border-radius: 50%;
-  background: #c7ccc7;
+  background: #acc2e7;
   transition: transform 150ms ease;
 }
 
