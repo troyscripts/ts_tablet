@@ -1,0 +1,51 @@
+# NOTICE — TS Tablet
+
+TS Tablet (`ts_tablet`) is a modified version of **Sky Phone** by Sky-Systems.
+
+- Upstream project: https://github.com/sky-systems/sky_phone
+- Based on upstream commit: `e8d3d0897d14264c5fc86c8a245f142e72504dff` (Sky Phone 1.6.1)
+- Upstream license: GNU General Public License v3.0 (see `LICENSE`)
+- This modified version is also licensed under GPL-3.0. The complete source
+  code, including the frontend, is in this repository.
+
+TS Tablet is not made, endorsed or supported by Sky-Systems. Please do not
+ask Sky-Systems for support with TS Tablet.
+
+## Changes made by TroyScripts (GPL-3.0 section 5a)
+
+Started 2026-12-08:
+
+- Renamed the resource, identifiers, database tables and UI text from
+  `sky_phone` / Sky Phone to `ts_tablet` / TS Tablet.
+- Removed the bundled KnoWay vehicle (`knowayest`) and its `data/*.meta`
+  files. Its creator's terms do not allow paid or paywalled distribution, and
+  it is not part of the GPL-3.0 work. The KnoWay app stays disabled unless a
+  server configures its own vehicle model.
+- Removed the `provide 'lb-phone'` (and other phone) aliases from the
+  manifest, so TS Tablet can run next to a phone resource.
+- Update check now points to the TroyScripts release page.
+- Tablet layout: landscape 1180x820 screen with a CSS bezel instead of the
+  phone frame images, tablet is centred on screen, home screen grid 8x5
+  with a 6-slot dock, hardware buttons on the top edge.
+- Texts: "phone" changed to "tablet" in the English and Dutch locales,
+  default language Dutch, and the Sky Cloud account renamed to a configurable
+  name (`Config.Bridge.CloudName`, default "TS Cloud").
+
+- Prop and animation: the base-game tablet (`prop_cs_tablet`) in the left
+  hand with a tablet idle animation; empty transition clips are skipped. The
+  Sky Phone prop model (`stream/phone_prop`) was removed.
+
+- Own commands and key so it can run next to a phone: `/tstablet`,
+  `/tabletpanel`, `/tablettestdata`, `/tabletfliptokverify`,
+  `/tabletpicstagramverify`, default key F3.
+
+- Built-in Apex Scriptz adapter (`source/bridge/server/finance_apex.lua`):
+  `Banking.Provider = "apex"` and `Billing.Provider = "apex"`.
+
+## Third-party components
+
+- Frontend packages: see `THIRD_PARTY_NOTICES.md` and `docs/licenses/`.
+- Inter font: SIL Open Font License 1.1 (`INTER-LICENSE.txt`).
+- Images, sounds and other artwork come from the upstream project. Their
+  licensing is described in the upstream notices; check before replacing or
+  reusing them elsewhere.

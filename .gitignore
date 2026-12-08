@@ -1,0 +1,11 @@
+# Build output and dependencies (never ship these)
+docs/frontend/node_modules/
+docs/frontend/dist/
+docs/frontend/test-results/
+docs/frontend/playwright-report/
+
+# Local tooling
+.claude/
+*.log
+Thumbs.db
+.DS_Store
