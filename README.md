@@ -21,6 +21,20 @@ TS Tablet is geen officieel product van Sky-Systems.
 
 Meer details: [INSTALL.md](INSTALL.md).
 
+## Samen met een telefoon (bijv. sky_phone)
+
+De tablet kan naast een telefoon draaien. Custom apps (lb-phone, 17mov,
+high-phone, qs-smartphone en yseries) komen dan op beide toestellen; de
+telefoon zelf hoeft niet aangepast te worden. Instellen gaat ingame via
+`/tabletpanel` → *Custom Apps* → *Apps delen met telefoon*, of in
+`Config.CustomApps.PhoneSync`. Volledige uitleg en checklist:
+[README_SKY_PHONE.md](README_SKY_PHONE.md).
+
+## FiveM Enhanced
+
+De tablet werkt ook op FiveM Enhanced (`gta5enhanced`). De modellen voor
+Enhanced staan in `stream_enhanced/`.
+
 ## Updates en changelog
 
 Alle versies en wijzigingen staan op de TroyScripts changelog-site:

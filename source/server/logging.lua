@@ -174,7 +174,7 @@ deliver = function(url, queue)
             seconds = seconds or header(headers, "retry-after") or 1
             if seconds ~= seconds then seconds = 1 end
             delay = math.max(1000, math.min(3600000, math.ceil(seconds * 1000)))
-            if ok and type(response) == "table" and response.global then
+            if ok and type(response) == "table" and response["global"] then
                 global_retry_at = GetGameTimer() + delay
             end
         elseif retry then
@@ -250,10 +250,30 @@ local function queue_pending(category, url, pending)
     return true
 end
 
-local function enqueue(category, action, status, actor, details)
-    local url = webhook(category, action)
-    if not url then return false end
+local function encode_admin_embed(embed)
+    return json.encode({
+        username = truncate_utf8(clean_string(tostring(WebHooks.Username or "TS Tablet")), 80),
+        avatar_url = type(WebHooks.AvatarUrl) == "string"
+            and WebHooks.AvatarUrl:match("^https://%S+$") and WebHooks.AvatarUrl or nil,
+        -- Explicit array keeps mentions disabled with FiveM's JSON encoder.
+        allowed_mentions = { parse = json.decode("[]") },
+        embeds = { embed },
+    })
+end
+
+function TsTabletLog.BuildAdminMessages(category, action, status, actor, details)
     local record = safe_value({ actor = actor, details = details })
+    local media = record.details
+    if WebHooks.CameraPhotoImageOnly == true and category == "Uploads" and action == "media:uploaded"
+        and status == "created" and type(media) == "table" and media.mediaType == "photo"
+        and type(media.url) == "string" then
+        local host = media.url:match("^https://([^/]+)/[^%s%c]+$")
+        if host and host:lower() == "r2.fivemanage.com" then
+            return {{
+                body = encode_admin_embed({ image = { url = media.url } }), category = category, attempts = 0,
+            }}
+        end
+    end
     local timestamp = os.time()
     local heading, content = TsTabletLog.FormatAudit(category, action, status, record, timestamp)
     local parts = {}
@@ -272,29 +292,28 @@ local function enqueue(category, action, status, actor, details)
     end
     if queued + #parts > limit("QueueLimit", 1000, 10000) then
         diagnostic("overflow", "Queue is full; new record dropped. Check channel traffic and webhook delivery.")
-        return false
+        return nil
     end
     local pending = {}
     for index, part in ipairs(parts) do
-        local title = truncate_utf8(clean_string(heading), 230)
-        local payload = {
-            username = truncate_utf8(clean_string(tostring(WebHooks.Username or "TS Tablet")), 80),
-            avatar_url = type(WebHooks.AvatarUrl) == "string"
-                and WebHooks.AvatarUrl:match("^https://%S+$") and WebHooks.AvatarUrl or nil,
-            -- Explicit array keeps mentions disabled with FiveM's JSON encoder.
-            allowed_mentions = { parse = json.decode("[]") },
-            embeds = {{
-                title = title,
-                description = part,
-                color = status == "deleted" and 15158332 or status == "edited" and 16705372 or 3447003,
-                timestamp = os.date("!%Y-%m-%dT%H:%M:%SZ"),
-                footer = { text = "TS Tablet" .. (#parts > 1 and (" · " .. index .. "/" .. #parts) or ""),
-                    icon_url = WebHooks.FooterIconUrl ~= "" and WebHooks.FooterIconUrl or nil },
-            }},
-        }
-        pending[#pending + 1] = { body = json.encode(payload), category = category, attempts = 0 }
+        local body = encode_admin_embed({
+            title = truncate_utf8(clean_string(heading), 230),
+            description = part,
+            color = status == "deleted" and 15158332 or status == "edited" and 16705372 or 3447003,
+            timestamp = os.date("!%Y-%m-%dT%H:%M:%SZ"),
+            footer = { text = "TS Tablet" .. (#parts > 1 and (" · " .. index .. "/" .. #parts) or ""),
+                icon_url = WebHooks.FooterIconUrl ~= "" and WebHooks.FooterIconUrl or nil },
+        })
+        pending[#pending + 1] = { body = body, category = category, attempts = 0 }
     end
-    return queue_pending(category, url, pending)
+    return pending
+end
+
+local function enqueue(category, action, status, actor, details)
+    local url = webhook(category, action)
+    if not url then return false end
+    local pending = TsTabletLog.BuildAdminMessages(category, action, status, actor, details)
+    return pending ~= nil and queue_pending(category, url, pending)
 end
 
 -- Only logging_public.lua supplies these server-verified, public fields. Never

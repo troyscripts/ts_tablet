@@ -113,6 +113,7 @@ AddEventHandler("ts_tablet:configurator:serverUpdated", function()
 end)
 
 AddEventHandler("onResourceStop", function(resource)
+    if type(resource) ~= "string" then return end
     for _, entries in pairs(providers) do entries[resource] = nil end
 end)
 

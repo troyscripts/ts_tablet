@@ -3,7 +3,8 @@
 TS Tablet (`ts_tablet`) is a modified version of **Sky Phone** by Sky-Systems.
 
 - Upstream project: https://github.com/sky-systems/sky_phone
-- Based on upstream commit: `e8d3d0897d14264c5fc86c8a245f142e72504dff` (Sky Phone 1.6.1)
+- Based on upstream commit: `e8d3d0897d14264c5fc86c8a245f142e72504dff` (Sky Phone 1.6.1),
+  with the fixes and features of Sky Phone 1.6.2, 1.6.3 and 1.7.0 merged in (0.2.0)
 - Upstream license: GNU General Public License v3.0 (see `LICENSE`)
 - This modified version is also licensed under GPL-3.0. The complete source
   code, including the frontend, is in this repository.
@@ -43,6 +44,14 @@ Started 2026-12-08:
 
 - Built-in Apex Scriptz adapter (`source/bridge/server/finance_apex.lua`):
   `Banking.Provider = "apex"` and `Billing.Provider = "apex"`.
+
+- 0.2.0: merged the Sky Phone 1.6.2-1.7.0 changes (message/notification
+  fixes, Companies work screen, camera push-to-talk notice, Qbox CDN and
+  custom media providers, FiveM Enhanced support with `stream_enhanced/`),
+  keeping the tablet layout and styling.
+- 0.2.0: running next to a phone (`Config.CustomApps.PhoneSync`): compat apps
+  are shown on the tablet and mirrored to the phone (e.g. sky_phone) without
+  changing the phone resource. See `README_SKY_PHONE.md`.
 
 ## Third-party components
 

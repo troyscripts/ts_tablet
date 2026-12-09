@@ -188,6 +188,14 @@ Config.CustomApps = {
     MaximumStorageKeysPerApp = 128,
     StorageRequestsPerMinute = 120,
     TrustedAdapters = {},
+    -- Apps delen met de telefoon (sky_phone) als telefoon en tablet samen op de server draaien.
+    -- Elke compat-app (lb-phone, 17mov, high-phone, qs-smartphone, yseries) komt dan op beide toestellen.
+    -- De telefoon moet ts_tablet vertrouwen: zet in de telefoon CustomApps.TrustedAdapters.ts_tablet = true.
+    PhoneSync = {
+        Enabled = true, -- false: apps alleen op de tablet, niets doorgeven aan de telefoon
+        PhoneResource = "", -- leeg = convar ts_tablet:phoneResource, anders "sky_phone"
+        ReplayStartSignals = true, -- kwam een app eerst alleen op de telefoon: startsignalen opnieuw geven zodat hij zich ook bij de tablet aanmeldt
+    },
 }
 
 Config.Security = {

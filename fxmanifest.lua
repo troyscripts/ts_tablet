@@ -1,11 +1,11 @@
 fx_version 'cerulean'
-game 'gta5'
+games { 'gta5', 'gta5enhanced' }
 node_version '22'
 use_experimental_fxv2_oal 'yes'
 
 author 'TroyScripts (gebaseerd op Sky Phone van Sky-Systems, GPL-3.0)'
 description 'TS Tablet'
-version '0.1.2'
+version '0.2.0'
 
 
 shared_scripts {

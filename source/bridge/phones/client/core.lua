@@ -168,3 +168,223 @@ AddEventHandler("ts_tablet:client:customAppRemoved", function(owner_resource, ap
         provider_apps[app_id] = nil
     end
 end)
+
+--[[
+    Telefoon-spiegel.
+    ts_tablet start na sky_phone en neemt daardoor de compat-exports (lb-phone, 17mov_Phone,
+    high-phone, qs-smartphone, yseries) over. Zodat apps ook op de telefoon komen, geeft de tablet
+    elke app-registratie door via de adapter-exports van de telefoon, met de echte eigenaar.
+
+    Aan/uit en de naam van de telefoon staan in de ingame config:
+    Custom Apps -> Apps delen met telefoon (Config.CustomApps.PhoneSync). Een wijziging werkt
+    meteen: uitzetten haalt de gedeelde apps van de telefoon, aanzetten zet ze er weer op.
+
+    Vereist: ts_tablet = true in CustomApps.TrustedAdapters van de telefoon (ingame config van de telefoon).
+]]
+local BENIGN_PHONE_ERRORS = {
+    app_not_active = true,
+    app_not_found = true,
+    duplicate_app_id = true,
+    phone_closed = true,
+    phone_not_started = true,
+    phone_sync_disabled = true,
+}
+local untrusted_warning_shown = {}
+
+local function sync_enabled()
+    return TsTabletCompatibility.IsPhoneSyncEnabled()
+end
+
+local function current_phone()
+    return TsTabletCompatibility.GetPhoneResource()
+end
+
+-- Roept een export aan op een vaste telefoon-resource, ook als delen uit staat (nodig om op te ruimen).
+local function call_phone_resource(phone_resource, export_name, ...)
+    if not phone_resource or phone_resource == RESOURCE_NAME then
+        return false, "phone_not_started"
+    end
+    if GetResourceState(phone_resource) ~= "started" then
+        return false, "phone_not_started"
+    end
+    local ok, success, error_message = pcall(function(...)
+        return exports[phone_resource][export_name](nil, ...)
+    end, ...)
+    if not ok then
+        return false, tostring(success)
+    end
+    if success then
+        return true
+    end
+
+    if error_message == "untrusted_adapter" then
+        if not untrusted_warning_shown[phone_resource] then
+            untrusted_warning_shown[phone_resource] = true
+            Bridge.Debug(
+                "warn",
+                "[%s] %s weigert apps van de tablet: zet '%s' op true in CustomApps.TrustedAdapters van %s (ingame config van de telefoon). Wil je geen gedeelde apps, zet dan in de tablet Custom Apps -> Apps delen met telefoon -> Enabled uit.",
+                RESOURCE_NAME,
+                phone_resource,
+                RESOURCE_NAME,
+                phone_resource
+            )
+        end
+    elseif not BENIGN_PHONE_ERRORS[error_message] then
+        Bridge.Debug(
+            "warn",
+            "[%s] %s:%s gaf een fout: %s.",
+            RESOURCE_NAME,
+            phone_resource,
+            export_name,
+            tostring(error_message)
+        )
+    end
+    debug_custom_app("phone-mirror", "%s:%s result=false error=%s", phone_resource, export_name, tostring(error_message))
+    return false, error_message
+end
+
+-- Roept de telefoon aan volgens de ingame config (niets doen als delen uit staat).
+local function call_phone(export_name, ...)
+    if not sync_enabled() then
+        return false, "phone_sync_disabled"
+    end
+    return call_phone_resource(current_phone(), export_name, ...)
+end
+
+local function mirror_add(owner_resource, definition)
+    local success, error_message = call_phone("AddCustomAppFromAdapter", owner_resource, definition)
+    if not success and error_message == "duplicate_app_id" then
+        return call_phone("UpdateCustomAppFromAdapter", owner_resource, definition)
+    end
+    return success, error_message
+end
+
+local function mirror_update(owner_resource, definition)
+    local success, error_message = call_phone("UpdateCustomAppFromAdapter", owner_resource, definition)
+    if not success and error_message == "app_not_found" then
+        return call_phone("AddCustomAppFromAdapter", owner_resource, definition)
+    end
+    return success, error_message
+end
+
+local function mirror_all()
+    for _, record in pairs(provider_apps) do
+        if GetResourceState(record.owner_resource) == "started" then
+            mirror_add(record.owner_resource, record.definition)
+        end
+    end
+end
+
+local function unmirror_all(phone_resource)
+    for app_id, record in pairs(provider_apps) do
+        call_phone_resource(phone_resource, "RemoveCustomAppFromAdapter", record.owner_resource, app_id)
+    end
+end
+
+local local_core = {}
+for name, fn in pairs(compatibility_core) do
+    local_core[name] = fn
+end
+
+-- Registratie: eerst de tablet, bij succes ook de telefoon. Het resultaat van de tablet telt.
+local function wrap_registration(name, mirror, definition_index)
+    local original = local_core[name]
+    if type(original) ~= "function" then
+        return
+    end
+    compatibility_core[name] = function(...)
+        local success, error_message = original(...)
+        if success then
+            local arguments = table.pack(...)
+            mirror(arguments[1], arguments[definition_index])
+        end
+        return success, error_message
+    end
+end
+
+wrap_registration("Add", mirror_add, 2)
+wrap_registration("Update", mirror_update, 2)
+wrap_registration("AddServerAuthorized", mirror_add, 3)
+wrap_registration("UpdateServerAuthorized", mirror_update, 3)
+
+local function wrap_remove(name, app_id_index)
+    local original = local_core[name]
+    if type(original) ~= "function" then
+        return
+    end
+    compatibility_core[name] = function(...)
+        local arguments = table.pack(...)
+        call_phone("RemoveCustomAppFromAdapter", arguments[1], arguments[app_id_index])
+        return original(...)
+    end
+end
+
+wrap_remove("Remove", 2)
+wrap_remove("RemoveServerAuthorized", 3)
+
+-- Berichten / openen / sluiten: naar het toestel waar de app actief is. Lukt het op
+-- één van beide, dan is de aanroep geslaagd.
+local function wrap_device_action(name, phone_export)
+    local original = local_core[name]
+    if type(original) ~= "function" then
+        return
+    end
+    compatibility_core[name] = function(...)
+        local success, error_message = original(...)
+        local phone_success, phone_error = call_phone(phone_export, ...)
+        if success or phone_success then
+            return true
+        end
+        if BENIGN_PHONE_ERRORS[error_message] and not BENIGN_PHONE_ERRORS[phone_error] then
+            return false, phone_error
+        end
+        return false, error_message
+    end
+end
+
+wrap_device_action("SendMessage", "SendCustomAppMessageFromAdapter")
+wrap_device_action("Open", "OpenCustomAppFromAdapter")
+wrap_device_action("Close", "CloseCustomAppFromAdapter")
+wrap_device_action("CloseActive", "CloseActiveCustomAppFromAdapter")
+
+-- Telefoon (her)start: alle apps die de tablet kent opnieuw doorgeven.
+AddEventHandler("onClientResourceStart", function(resource_name)
+    if not sync_enabled() or resource_name ~= current_phone() then
+        return
+    end
+    CreateThread(function()
+        Wait(1000)
+        if sync_enabled() and resource_name == current_phone() then
+            mirror_all()
+        end
+    end)
+end)
+
+-- Ingame config gewijzigd: delen aan/uit of andere telefoon-resource meteen toepassen.
+local applied_sync = { enabled = sync_enabled(), phone = current_phone() }
+
+AddEventHandler("ts_tablet:configurator:updated", function()
+    local enabled, phone_resource = sync_enabled(), current_phone()
+    local previous = applied_sync
+    if previous.enabled == enabled and previous.phone == phone_resource then
+        return
+    end
+    applied_sync = { enabled = enabled, phone = phone_resource }
+
+    if previous.enabled then
+        -- Oude telefoon opruimen (delen uitgezet, of naar een andere telefoon verhuisd).
+        unmirror_all(previous.phone)
+    end
+    if enabled then
+        untrusted_warning_shown[phone_resource] = nil
+        mirror_all()
+    end
+    debug_custom_app(
+        "phone-mirror",
+        "config changed enabled=%s phone=%s (was enabled=%s phone=%s)",
+        tostring(enabled),
+        tostring(phone_resource),
+        tostring(previous.enabled),
+        tostring(previous.phone)
+    )
+end)

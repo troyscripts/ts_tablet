@@ -131,6 +131,14 @@ Config.CustomApps = {
     MaximumStorageKeysPerApp = 128,
     StorageRequestsPerMinute = 120,
     TrustedAdapters = {},
+    -- Apps delen met de telefoon (sky_phone) als telefoon en tablet samen op de server draaien.
+    -- Elke compat-app (lb-phone, 17mov, high-phone, qs-smartphone, yseries) komt dan op beide toestellen.
+    -- De telefoon moet ts_tablet vertrouwen: zet in de telefoon CustomApps.TrustedAdapters.ts_tablet = true.
+    PhoneSync = {
+        Enabled = true, -- false: apps alleen op de tablet, niets doorgeven aan de telefoon
+        PhoneResource = "", -- leeg = convar ts_tablet:phoneResource, anders "sky_phone"
+        ReplayStartSignals = true, -- kwam een app eerst alleen op de telefoon: startsignalen opnieuw geven zodat hij zich ook bij de tablet aanmeldt
+    },
 }
 
 Config.Security = {
@@ -1838,12 +1846,32 @@ Config.Media = {
     UrlMaxLength = 2048,
     AllowedGifHosts = { "giphy.com" },
 
+    Provider = "fivemanage", -- fivemanage, qbox, custom
+
     -- Create or sign in at https://fivemanage.com/, create or select your team,
     -- then open Dashboard > Tokens and create a token with Media access. Keep
     -- this server-only token private and paste it here.
     FiveManage = {
         ApiKey = "",
         BaseUrl = "https://api.fivemanage.com/api/v3/file",
+        RequestTimeoutMs = 10000,
+        UploadTimeoutMs = 25000,
+    },
+
+    -- Create an API key in the Qbox CDN dashboard. https://docs.qbox.re/dashboard/cdn
+    Qbox = {
+        ApiKey = "",
+        BaseUrl = "https://api.qbox.re/v1/file",
+        RequestTimeoutMs = 10000,
+        UploadTimeoutMs = 25000,
+    },
+
+    -- FiveManage V3-compatible API with its own HTTPS upload and media hosts.
+    Custom = {
+        ApiKey = "",
+        BaseUrl = "",
+        AllowedApiHosts = {}, -- Exact host of the presigned URL, e.g. "upload.example.com".
+        AllowedMediaHosts = {}, -- Exact host of the media URL, e.g. "cdn.example.com".
         RequestTimeoutMs = 10000,
         UploadTimeoutMs = 25000,
     },

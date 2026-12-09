@@ -1778,10 +1778,15 @@ local function notify_sim(sim_id, event_name, payload)
     for _, device in ipairs(devices) do
         for _, player_source in ipairs(Bridge.Framework.GetPlayers()) do
             local target = tonumber(player_source) or player_source
-            if TsTablet.FindDeviceSlots(target, device.imei)[1] then
+            if (event_name ~= "ts_tablet:messages:new" or TsTabletCellular.HasSignal(target))
+                and TsTablet.FindDeviceSlots(target, device.imei)[1]
+            then
                 local event_payload = {}
                 for key, value in pairs(payload) do
                     event_payload[key] = value
+                end
+                if event_name == "ts_tablet:messages:new" then
+                    event_payload.signalVerified = true
                 end
                 event_payload.device = {
                     imei = device.imei,
@@ -1795,8 +1800,8 @@ local function notify_sim(sim_id, event_name, payload)
 end
 
 local function notify_source(source, event_name, payload)
-    local session = TsTablet.RequireSession(source)
-    if not session then
+    local device = TsTabletDeviceDirectory.GetOnlineBySource(source)
+    if not device then
         return
     end
     local rows = Bridge.Database.Query([[
@@ -1806,7 +1811,7 @@ local function notify_source(source, event_name, payload)
             ON settings.`device_imei` = d.`imei` AND settings.`namespace` = 'settings'
         WHERE d.`imei` = ?
         LIMIT 1
-    ]], { session.imei })
+    ]], { device.imei })
     if not rows[1] then
         return
     end
@@ -1815,7 +1820,7 @@ local function notify_source(source, event_name, payload)
         event_payload[key] = value
     end
     event_payload.device = {
-        imei = session.imei,
+        imei = device.imei,
         name = rows[1].device_name,
         settings = rows[1].settings,
     }
@@ -2280,6 +2285,12 @@ function TsTabletCompanies.RouteServiceLineMessage(source, data)
             "ts_tablet:companies:notification",
             notification_payload("newMessage", "work", row)
         )
+    else
+        notify_company(row.company_id, "ts_tablet:companies:notification", notification_payload(
+            "newMessage",
+            "work",
+            row
+        ), source)
     end
     return {
         success = true,
@@ -2678,6 +2689,8 @@ Bridge.Callbacks.Register("ts_tablet:companies:send-message", function(source, d
                 "ts_tablet:companies:notification",
                 notification
             )
+        else
+            notify_company(row.company_id, "ts_tablet:companies:notification", notification, source)
         end
     elseif service_line then
         notify_sim(row.customer_sim_id, "ts_tablet:messages:new", {

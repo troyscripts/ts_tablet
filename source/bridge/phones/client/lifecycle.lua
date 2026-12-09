@@ -12,22 +12,25 @@ local provider_registration_exports = {
 local function report_provider_export_collisions()
     for index = 1, #provider_registration_exports do
         local provider_export = provider_registration_exports[index]
-        local provider_count = 0
-        TriggerEvent(
-            ("__cfx_export_%s_%s"):format(provider_export.resource, provider_export.export),
-            function()
-                provider_count = provider_count + 1
-            end
+        -- sky_phone handelt deze exports zelf ook af; de tablet neemt ze per app over (zie
+        -- source/bridge/phones/shared.lua), dus de telefoon telt niet als botsing. Een extra
+        -- telefoon (bijvoorbeeld lb-phone) wel.
+        local provider_count = TsTabletCompatibility.CountOtherProviders(
+            provider_export.resource,
+            provider_export.export
         )
-
-        if provider_count > 1 then
+        local phone_resource = TsTabletCompatibility.GetPhoneResource()
+        local expected = GetResourceState(phone_resource) == "started" and 1 or 0
+        if provider_count > expected then
             Bridge.Debug(
                 "error",
-                "[%s] Compatibility collision: %s:%s has %s providers. Stop the original phone resource; otherwise custom apps can register in the wrong phone.",
+                "[%s] Compatibility collision: %s:%s has %s other providers besides %s and %s. Stop the extra phone resource; otherwise custom apps can register in the wrong phone.",
                 RESOURCE_NAME,
                 provider_export.resource,
                 provider_export.export,
-                provider_count
+                provider_count - expected,
+                RESOURCE_NAME,
+                phone_resource
             )
         end
     end
