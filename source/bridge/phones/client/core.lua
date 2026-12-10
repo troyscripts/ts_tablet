@@ -182,8 +182,6 @@ end)
     Vereist: ts_tablet = true in CustomApps.TrustedAdapters van de telefoon (ingame config van de telefoon).
 ]]
 local BENIGN_PHONE_ERRORS = {
-    -- De telefoon heeft die app zelf (direct aangemeld); sky_native.lua geeft de exports dan terug.
-    app_adapter_mismatch = true,
     app_not_active = true,
     app_not_found = true,
     duplicate_app_id = true,
@@ -288,10 +286,6 @@ for name, fn in pairs(compatibility_core) do
     local_core[name] = fn
 end
 
--- Voor sky_native.lua: de telefoon aanroepen en de tablet-functies zonder spiegeling.
-TsTabletCompatibilityClient.CallPhone = call_phone
-TsTabletCompatibilityClient.LocalCore = local_core
-
 -- Registratie: eerst de tablet, bij succes ook de telefoon. Het resultaat van de tablet telt.
 local function wrap_registration(name, mirror, definition_index)
     local original = local_core[name]
@@ -394,3 +388,55 @@ AddEventHandler("ts_tablet:configurator:updated", function()
         tostring(previous.phone)
     )
 end)
+
+--[[
+    Apps die zich rechtstreeks bij de tablet aanmelden (exports['ts_tablet']:AddCustomApp ...)
+    ook op de telefoon zetten, met het script als eigenaar. Zo kan een script dat alleen één
+    telefoon-resource kent (bijvoorbeeld jc_gym_app_sky met Config.PhoneResourceName) naar
+    ts_tablet wijzen en toch op beide toestellen staan.
+    Het antwoord van de tablet telt; alleen berichten/openen/sluiten slagen ook als het op de
+    telefoon lukt (de app kan daar open staan).
+]]
+local NATIVE_DEVICE_ACTIONS = {
+    SendAppMessage = "SendCustomAppMessageFromAdapter",
+    SendCustomAppMessage = "SendCustomAppMessageFromAdapter",
+    SendCustomAppNotification = "SendCustomAppNotificationFromAdapter",
+    OpenCustomApp = "OpenCustomAppFromAdapter",
+    CloseCustomApp = "CloseCustomAppFromAdapter",
+}
+
+TsTabletApps.NativeMirror = function(export_name, owner_resource, results, ...)
+    if export_name == "AddCustomApp" or export_name == "UpdateCustomApp" then
+        local definition = ...
+        if not results[1] or type(definition) ~= "table" or type(definition.id) ~= "string" then
+            return nil
+        end
+        provider_apps[definition.id] = {
+            definition = definition,
+            owner_resource = owner_resource,
+            provider = "native",
+        }
+        if export_name == "AddCustomApp" then
+            mirror_add(owner_resource, definition)
+        else
+            mirror_update(owner_resource, definition)
+        end
+        return nil
+    end
+
+    if export_name == "RemoveCustomApp" then
+        local app_id = ...
+        call_phone("RemoveCustomAppFromAdapter", owner_resource, app_id)
+        return nil
+    end
+
+    local phone_export = NATIVE_DEVICE_ACTIONS[export_name]
+    if not phone_export then
+        return nil
+    end
+    local phone_success = call_phone(phone_export, owner_resource, ...)
+    if phone_success and not results[1] then
+        return { n = 1, true }
+    end
+    return nil
+end

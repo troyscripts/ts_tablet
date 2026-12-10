@@ -258,25 +258,46 @@ exports("ReleaseCamera", release_camera)
 
 exports("SetPhoneGameInputEnabled", set_phone_game_input_enabled)
 
-exports("AddCustomApp", custom_app_api.AddCustomApp)
+-- Eigen app-exports die ook naar de telefoon gaan (Config.CustomApps.PhoneSync), zie
+-- TsTabletApps.NativeMirror in source/bridge/phones/client/core.lua.
+local function export_mirrored(export_name)
+    local handler = custom_app_api[export_name]
+    exports(export_name, function(...)
+        local owner_resource = GetInvokingResource()
+        local results = table.pack(handler(...))
+        local mirror = TsTabletApps.NativeMirror
+        if owner_resource and type(mirror) == "function" then
+            local success, mirrored = pcall(mirror, export_name, owner_resource, results, ...)
+            if not success then
+                Bridge.Debug("error", "[ts_tablet] Mirroring %s to the phone failed: %s",
+                    export_name, tostring(mirrored))
+            elseif type(mirrored) == "table" then
+                results = mirrored
+            end
+        end
+        return table.unpack(results, 1, results.n)
+    end)
+end
+
+export_mirrored("AddCustomApp")
 exports("AddCustomAppFromAdapter", custom_app_api.AddCustomAppFromAdapter)
 exports("CloseActiveCustomAppFromAdapter", custom_app_api.CloseActiveCustomAppFromAdapter)
-exports("CloseCustomApp", custom_app_api.CloseCustomApp)
+export_mirrored("CloseCustomApp")
 exports("CloseCustomAppFromAdapter", custom_app_api.CloseCustomAppFromAdapter)
 exports("GetCustomAppCapabilities", custom_app_api.GetCustomAppCapabilities)
-exports("OpenCustomApp", custom_app_api.OpenCustomApp)
+export_mirrored("OpenCustomApp")
 exports("OpenCustomAppFromAdapter", custom_app_api.OpenCustomAppFromAdapter)
-exports("RemoveCustomApp", custom_app_api.RemoveCustomApp)
+export_mirrored("RemoveCustomApp")
 exports("RemoveCustomAppFromAdapter", custom_app_api.RemoveCustomAppFromAdapter)
-exports("SendAppMessage", custom_app_api.SendAppMessage)
-exports("SendCustomAppMessage", custom_app_api.SendCustomAppMessage)
+export_mirrored("SendAppMessage")
+export_mirrored("SendCustomAppMessage")
 exports("SendCustomAppMessageFromAdapter", custom_app_api.SendCustomAppMessageFromAdapter)
-exports("SendCustomAppNotification", custom_app_api.SendCustomAppNotification)
+export_mirrored("SendCustomAppNotification")
 exports(
     "SendCustomAppNotificationFromAdapter",
     custom_app_api.SendCustomAppNotificationFromAdapter
 )
-exports("UpdateCustomApp", custom_app_api.UpdateCustomApp)
+export_mirrored("UpdateCustomApp")
 exports("UpdateCustomAppFromAdapter", custom_app_api.UpdateCustomAppFromAdapter)
 
 AddEventHandler("onClientResourceStop", function(resource_name)

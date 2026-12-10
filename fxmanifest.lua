@@ -81,7 +81,6 @@ client_scripts {
     'source/bridge/phones/client/high.lua',
     'source/bridge/phones/client/quasar.lua',
     'source/bridge/phones/client/yseries.lua',
-    'source/bridge/phones/client/sky_native.lua',
     'source/bridge/phones/client/lifecycle.lua',
 }
 
@@ -190,7 +189,6 @@ server_scripts {
     'source/bridge/phones/server/high.lua',
     'source/bridge/phones/server/quasar.lua',
     'source/bridge/phones/server/yseries.lua',
-    'source/bridge/phones/server/sky_native.lua',
     'source/bridge/phones/server/lifecycle.lua',
 }
 

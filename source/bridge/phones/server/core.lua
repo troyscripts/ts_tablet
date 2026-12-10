@@ -157,3 +157,66 @@ function TsTabletCompatibilityServer.ValidatePhoneNumberString(
         "a non-empty string"
     )
 end
+
+--[[
+    Serverkant van apps die zich rechtstreeks bij de tablet aanmelden (zie TsTabletApps.NativeMirror
+    in source/bridge/phones/client/core.lua): policies en serverberichten ook naar de telefoon,
+    met het script als eigenaar. Vereist ts_tablet in CustomApps.TrustedAdapters van de telefoon.
+]]
+local function sharing_phone()
+    if not TsTabletCompatibility.IsPhoneSyncEnabled() then
+        return nil
+    end
+    local phone_resource = TsTabletCompatibility.GetPhoneResource()
+    if phone_resource == RESOURCE_NAME or GetResourceState(phone_resource) ~= "started" then
+        return nil
+    end
+    return phone_resource
+end
+
+local function call_phone(phone_resource, export_name, ...)
+    local arguments = table.pack(...)
+    local success, result, error_message = pcall(function()
+        return exports[phone_resource][export_name](nil, table.unpack(arguments, 1, arguments.n))
+    end)
+    if not success then
+        return false, tostring(result)
+    end
+    return result, error_message
+end
+
+local POLICY_EXPORTS = {
+    AddCustomAppPolicy = "AddCustomAppPolicyFromAdapter",
+    UpdateCustomAppPolicy = "UpdateCustomAppPolicyFromAdapter",
+    RemoveCustomAppPolicy = "RemoveCustomAppPolicyFromAdapter",
+}
+
+TsTabletApps.NativeServerMirror = function(export_name, owner_resource, results, ...)
+    local phone_resource = sharing_phone()
+    if not phone_resource then
+        return
+    end
+
+    local phone_export = POLICY_EXPORTS[export_name]
+    if phone_export then
+        if not results[1] and export_name ~= "RemoveCustomAppPolicy" then
+            return
+        end
+        local success, phone_error = call_phone(phone_resource, phone_export, owner_resource, ...)
+        if not success and export_name == "AddCustomAppPolicy" and phone_error == "duplicate_app_id" then
+            success, phone_error = call_phone(phone_resource, "UpdateCustomAppPolicyFromAdapter", owner_resource, ...)
+        end
+        if not success and phone_error ~= "app_not_found" and phone_error ~= "duplicate_app_id" then
+            Bridge.Debug("warn", "[ts_tablet] %s:%s gaf een fout: %s.", phone_resource, phone_export,
+                tostring(phone_error))
+        end
+        return
+    end
+
+    if (export_name == "SendCustomAppMessage" or export_name == "SendAppMessage") and results[1] then
+        -- De telefoon-client levert dit bericht af aan zijn kopie van de app (zelfde eigenaar).
+        local player_source, app_id, payload = ...
+        TriggerClientEvent(phone_resource .. ":custom-app:message", tonumber(player_source),
+            owner_resource, app_id, payload)
+    end
+end

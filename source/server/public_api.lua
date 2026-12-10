@@ -124,17 +124,36 @@ exports("IsPlayerInCall", bind("TsTabletCalls", "IsActiveForSource"))
 exports("EndCallForSource", bind("TsTabletCalls", "EndForSource"))
 exports("TerminateCallForSource", bind("TsTabletCalls", "TerminateForSource"))
 
-exports("AddCustomAppPolicy", custom_app_api.AddCustomAppPolicy)
+-- Eigen app-exports die ook naar de telefoon gaan (Config.CustomApps.PhoneSync), zie
+-- TsTabletApps.NativeServerMirror in source/bridge/phones/server/core.lua.
+local function export_mirrored(export_name)
+    local handler = custom_app_api[export_name]
+    exports(export_name, function(...)
+        local owner_resource = GetInvokingResource()
+        local results = table.pack(handler(...))
+        local mirror = TsTabletApps.NativeServerMirror
+        if owner_resource and type(mirror) == "function" then
+            local success, mirror_error = pcall(mirror, export_name, owner_resource, results, ...)
+            if not success then
+                Bridge.Debug("error", "[ts_tablet] Mirroring %s to the phone failed: %s",
+                    export_name, tostring(mirror_error))
+            end
+        end
+        return table.unpack(results, 1, results.n)
+    end)
+end
+
+export_mirrored("AddCustomAppPolicy")
 exports("AddCustomAppPolicyFromAdapter", custom_app_api.AddCustomAppPolicyFromAdapter)
 exports("GetCustomAppCapabilities", custom_app_api.GetCustomAppCapabilities)
 exports("GetCustomAppPolicy", custom_app_api.GetCustomAppPolicy)
 exports("HasCustomAppPermission", custom_app_api.HasCustomAppPermission)
-exports("RemoveCustomAppPolicy", custom_app_api.RemoveCustomAppPolicy)
+export_mirrored("RemoveCustomAppPolicy")
 exports("RemoveCustomAppPolicyFromAdapter", custom_app_api.RemoveCustomAppPolicyFromAdapter)
-exports("SendAppMessage", custom_app_api.SendAppMessage)
-exports("SendCustomAppMessage", custom_app_api.SendCustomAppMessage)
+export_mirrored("SendAppMessage")
+export_mirrored("SendCustomAppMessage")
 exports("SendCustomAppNotification", custom_app_api.SendCustomAppNotification)
-exports("UpdateCustomAppPolicy", custom_app_api.UpdateCustomAppPolicy)
+export_mirrored("UpdateCustomAppPolicy")
 exports("UpdateCustomAppPolicyFromAdapter", custom_app_api.UpdateCustomAppPolicyFromAdapter)
 
 Bridge.Database.AfterMigration("ts_tablet", function()

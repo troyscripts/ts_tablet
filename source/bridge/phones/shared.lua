@@ -63,38 +63,7 @@ TsTabletCompatibility.AppExports = {
     ["yseries"] = { AddCustomApp = true, RemoveCustomApp = true, SendAppMessage = true },
 }
 
---[[
-    Eigen app-exports van de telefoon (sky_phone). Scripts die alleen voor sky_phone zijn gemaakt
-    (zoals de speedcam-app van sky_policejob of jc_gym_app_sky) melden zich direct aan met
-    exports['sky_phone']:AddCustomApp(...). De tablet neemt deze exports per app over, net als de
-    compat-exports, en zet de app op de tablet en via de adapter-exports ook op de telefoon.
-    Lukt dat niet (de eerste aanmelding ging direct naar de telefoon en de app meldt zich niet
-    opnieuw aan via de tablet), dan geeft de tablet de exports van die app terug aan de telefoon,
-    zodat de telefoon altijd blijft werken. Zie source/bridge/phones/client/sky_native.lua.
-]]
-TsTabletCompatibility.NativePhoneExports = {
-    AddCustomApp = true,
-    UpdateCustomApp = true,
-    RemoveCustomApp = true,
-    SendCustomAppMessage = true,
-    SendAppMessage = true,
-    SendCustomAppNotification = true,
-    OpenCustomApp = true,
-    CloseCustomApp = true,
-}
-
-function TsTabletCompatibility.IsNativePhoneExport(resource_name, export_name)
-    if TsTabletCompatibility.NativePhoneExports[export_name] ~= true then
-        return false
-    end
-    local phone_resource = TsTabletCompatibility.GetPhoneResource()
-    return phone_resource ~= GetCurrentResourceName() and resource_name == phone_resource
-end
-
 function TsTabletCompatibility.IsAppExport(resource_name, export_name)
-    if TsTabletCompatibility.IsNativePhoneExport(resource_name, export_name) then
-        return true
-    end
     local exports_of_provider = TsTabletCompatibility.AppExports[resource_name]
     return exports_of_provider ~= nil and exports_of_provider[export_name] == true
 end
@@ -142,106 +111,10 @@ local REGISTRATION_EXPORTS = {
     ["yseries"] = { AddCustomApp = true },
 }
 
-local function is_registration_export(resource_name, export_name)
-    if TsTabletCompatibility.IsNativePhoneExport(resource_name, export_name) then
-        return export_name == "AddCustomApp"
-    end
-    local registration = REGISTRATION_EXPORTS[resource_name]
-    return registration ~= nil and registration[export_name] == true
-end
-
 -- tablet_calls[aanvrager][provider:export] = true zodra die aanroep bij de tablet binnenkwam.
 local tablet_calls = {}
 local replay_state = {}
 local pending_checks = {}
-
--- export_setters[aanvrager][provider][export] = set_callback van de export-cache van die aanvrager.
--- returned_callers[provider][aanvrager] = true: die exports zijn teruggegeven aan de provider.
-local export_setters = {}
-local returned_callers = {}
-
-local function remember_setter(caller, resource_name, export_name, set_callback)
-    local by_provider = export_setters[caller]
-    if not by_provider then
-        by_provider = {}
-        export_setters[caller] = by_provider
-    end
-    by_provider[resource_name] = by_provider[resource_name] or {}
-    by_provider[resource_name][export_name] = set_callback
-end
-
-local function is_returned(resource_name, caller)
-    local callers = returned_callers[resource_name]
-    return callers ~= nil and callers[caller] == true
-end
-
--- De echte export-functie van een andere resource ophalen (de tablet zelf telt niet mee).
-local function capture_provider_export(resource_name, export_name)
-    local event_name = export_event_name(resource_name, export_name)
-    local captured = nil
-    excluding_self[event_name] = true
-    pcall(TriggerEvent, event_name, function(exported_function)
-        captured = exported_function
-    end)
-    excluding_self[event_name] = nil
-    return captured
-end
-
--- Zet alle overgenomen exports van `caller` voor `resource_name` terug naar de echte provider.
--- Vanaf dan praat die aanvrager weer rechtstreeks met de provider (bijvoorbeeld sky_phone).
-function TsTabletCompatibility.ReturnExportsToProvider(caller, resource_name)
-    if type(caller) ~= "string" or type(resource_name) ~= "string" then
-        return
-    end
-    returned_callers[resource_name] = returned_callers[resource_name] or {}
-    returned_callers[resource_name][caller] = true
-
-    local setters = export_setters[caller] and export_setters[caller][resource_name] or nil
-    if not setters then
-        return
-    end
-    for export_name, set_callback in pairs(setters) do
-        local provider_function = capture_provider_export(resource_name, export_name)
-        if provider_function then
-            pcall(set_callback, provider_function)
-        end
-    end
-    export_setters[caller][resource_name] = nil
-    if TsTabletApps and TsTabletApps.Debug then
-        TsTabletApps.Debug("provider", "returned exports caller=%s provider=%s", caller, resource_name)
-    end
-end
-
--- Alle aanvragers van `resource_name` teruggeven (bijvoorbeeld als delen met de telefoon uitgaat).
-function TsTabletCompatibility.ReturnAllExportsToProvider(resource_name)
-    local callers = {}
-    for caller, by_provider in pairs(export_setters) do
-        if by_provider[resource_name] then
-            callers[#callers + 1] = caller
-        end
-    end
-    for index = 1, #callers do
-        TsTabletCompatibility.ReturnExportsToProvider(callers[index], resource_name)
-    end
-end
-
-function TsTabletCompatibility.IsReturnedToProvider(resource_name, caller)
-    return is_returned(resource_name, caller)
-end
-
-AddEventHandler(IsDuplicityVersion() and "onResourceStop" or "onClientResourceStop", function(resource_name)
-    -- Een herstarte aanvrager heeft een lege export-cache: opnieuw beginnen.
-    export_setters[resource_name] = nil
-    tablet_calls[resource_name] = nil
-    for _, callers in pairs(returned_callers) do
-        callers[resource_name] = nil
-    end
-    -- Een herstarte provider: alle aanvragers vragen zijn exports opnieuw op.
-    returned_callers[resource_name] = nil
-    for _, by_provider in pairs(export_setters) do
-        by_provider[resource_name] = nil
-    end
-end)
 
 local function call_key(resource_name, export_name)
     return resource_name .. ":" .. export_name
@@ -280,13 +153,6 @@ end
 
 -- Startsignalen van de nagebootste telefoon, waarop apps zich (opnieuw) aanmelden.
 local function replay_start_signals(provider_resource)
-    if provider_resource == TsTabletCompatibility.GetPhoneResource() then
-        -- De echte telefoon draait: geen onResourceStart, zodat de telefoon zelf niet opnieuw
-        -- opstart. Apps melden zich aan bij de clientstart of de API-ready van de telefoon.
-        TriggerEvent("onClientResourceStart", provider_resource)
-        TriggerEvent(provider_resource .. ":client:apiReady", TsTabletPublicApi and TsTabletPublicApi.Version or nil)
-        return
-    end
     TriggerEvent("onClientResourceStart", provider_resource)
     TriggerEvent("onResourceStart", provider_resource)
     if provider_resource == "17mov_Phone" then
@@ -318,10 +184,6 @@ local function schedule_phone_only_check(caller, resource_name, export_name)
     Citizen.SetTimeout(5000, function()
         pending_checks[key] = nil
         if GetResourceState(caller) == "started" and not tablet_received(caller, resource_name, export_name) then
-            if TsTabletCompatibility.IsNativePhoneExport(resource_name, export_name) then
-                -- De telefoon heeft de app al zelf; latere aanroepen moeten daar blijven aankomen.
-                TsTabletCompatibility.ReturnExportsToProvider(caller, resource_name)
-            end
             warn_phone_only(caller, resource_name, export_name)
         end
     end)
@@ -369,13 +231,11 @@ local function take_over_app_export(resource_name, export_name, caller, set_call
         return
     end
     Citizen.SetTimeout(0, function()
-        if is_returned(resource_name, caller) then
-            return
-        end
         -- Zelfde functie opnieuw zetten: vanaf nu komt elke aanroep van `caller` bij de tablet.
         pcall(set_callback, exported)
 
-        if IS_SERVER or not is_registration_export(resource_name, export_name) then
+        local registration = REGISTRATION_EXPORTS[resource_name]
+        if IS_SERVER or not registration or not registration[export_name] then
             return
         end
         if tablet_received(caller, resource_name, export_name) then
@@ -440,20 +300,9 @@ function TsTabletCompatibility.RegisterExportAlias(resource_name, export_name, h
         if phone_handles_export(resource_name, export_name) then
             return
         end
-        if TsTabletCompatibility.IsNativePhoneExport(resource_name, export_name) then
-            -- Eigen exports van de telefoon alleen overnemen om te delen: draait de telefoon niet,
-            -- staat delen uit, vraagt de tablet zelf, of gaf de tablet deze aanvrager al terug,
-            -- dan antwoordt alleen de telefoon.
-            if probing_resource == nil or probing_resource == RESOURCE_NAME
-                or not TsTabletCompatibility.IsPhoneSyncEnabled() or not phone_is_running()
-                or is_returned(resource_name, probing_resource) then
-                return
-            end
-        end
 
         set_callback(exported)
         if probing_resource ~= nil and TsTabletCompatibility.IsAppExport(resource_name, export_name) then
-            remember_setter(probing_resource, resource_name, export_name, set_callback)
             take_over_app_export(resource_name, export_name, probing_resource, set_callback, exported)
         end
     end)
