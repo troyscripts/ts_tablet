@@ -25,7 +25,9 @@ Meer details: [INSTALL.md](INSTALL.md).
 
 De tablet kan naast een telefoon draaien. Custom apps (lb-phone, 17mov,
 high-phone, qs-smartphone en yseries) komen dan op beide toestellen; de
-telefoon zelf hoeft niet aangepast te worden. Instellen gaat ingame via
+telefoon zelf hoeft niet aangepast te worden. Ook apps die alleen voor sky_phone
+zijn gemaakt (`exports['sky_phone']:AddCustomApp`, bijvoorbeeld de speedcam van
+sky_policejob) komen op de tablet. Instellen gaat ingame via
 `/tabletpanel` → *Custom Apps* → *Apps delen met telefoon*, of in
 `Config.CustomApps.PhoneSync`. Volledige uitleg en checklist:
 [README_SKY_PHONE.md](README_SKY_PHONE.md).

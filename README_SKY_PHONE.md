@@ -29,7 +29,25 @@ ts_tablet draait samen met sky_phone. Apps die zich aanmelden via de compat-expo
      `CloseCustomAppFromAdapter`, `CloseActiveCustomAppFromAdapter`
 
    Herstart sky_phone, dan geeft de tablet na 1 seconde alle bekende apps opnieuw door.
-3. **Controle bij het starten** (`client/lifecycle.lua`): sky_phone telt niet als botsing.
+3. **Apps die alleen voor sky_phone zijn gemaakt** (`source/bridge/phones/client/sky_native.lua`,
+   sinds 0.2.1): scripts zoals de speedcam-app van sky_policejob of `jc_gym_app_sky` (Iron Pulse)
+   roepen `exports['sky_phone']:AddCustomApp(...)` aan. De tablet neemt ook deze exports per app
+   over (`AddCustomApp`, `UpdateCustomApp`, `RemoveCustomApp`, `SendCustomAppMessage`,
+   `SendAppMessage`, `SendCustomAppNotification`, `OpenCustomApp`, `CloseCustomApp`), zet de app op
+   de tablet met het script als eigenaar en via de adapter-exports ook op sky_phone.
+   - Ging de eerste aanmelding toch direct naar sky_phone, dan geeft de tablet het startsignaal
+     `onClientResourceStart` met `sky_phone` en `sky_phone:client:apiReady` opnieuw (geen
+     `onResourceStart`, zodat sky_phone zelf niet opnieuw opstart). Meldt het script zich dan via
+     de tablet aan, dan staat de app op beide toestellen. Daarna geeft de tablet de exports van dat
+     script terug aan sky_phone, zodat de telefoon precies blijft werken zoals zonder tablet.
+   - Serverberichten (`SendCustomAppMessage` op de server van sky_phone) komen via het net-event
+     `sky_phone:custom-app:message` ook bij de tablet-kopie.
+   - Heeft de tablet zelf geen server-policy voor zo'n app, dan leent hij die van sky_phone
+     (`GetCustomAppPolicy` / `HasCustomAppPermission`, `source/bridge/phones/server/sky_native.lua`).
+     Eigen tablet-policies gaan voor.
+   - Delen uitzetten (of een andere telefoon kiezen) geeft alle scripts terug aan de telefoon.
+     De tablet-kopie blijft staan tot het script of de tablet herstart.
+4. **Controle bij het starten** (`client/lifecycle.lua`): sky_phone telt niet als botsing.
    Draait er daarnaast nog een andere telefoon (bijvoorbeeld lb-phone), dan komt de melding
    `Compatibility collision`.
 
@@ -138,5 +156,11 @@ opnieuw maakt.
   op te vragen, dus de tablet kan zo'n app niet zelf ophalen.
 - Herstart je alleen ts_tablet, herstart dan ook de app-resources: zij onthouden de export van
   de vorige tablet-run.
+- Een sky_phone-app waarvan de eerste aanmelding direct naar sky_phone ging, krijgt op de tablet
+  daarna geen updates of clientberichten meer van het script (die gaan weer naar de telefoon).
+  Serverberichten komen wel aan. Herstart ts_tablet en daarna het script om het opnieuw te proberen.
+- Het opnieuw gegeven startsignaal `onClientResourceStart` met `sky_phone` bereikt alle scripts
+  die daarop wachten. Die melden zich opnieuw aan; dubbele aanmeldingen weigert sky_phone met een
+  waarschuwing in F8, dat kan geen kwaad.
 - Andere compat-exports dan apps, zoals telefoon open/dicht, nummers, gesprekken, meldingen
   en camera, gaan naar de telefoon zolang die draait; alleen zonder telefoon handelt de tablet ze af.

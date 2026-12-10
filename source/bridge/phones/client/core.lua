@@ -182,6 +182,8 @@ end)
     Vereist: ts_tablet = true in CustomApps.TrustedAdapters van de telefoon (ingame config van de telefoon).
 ]]
 local BENIGN_PHONE_ERRORS = {
+    -- De telefoon heeft die app zelf (direct aangemeld); sky_native.lua geeft de exports dan terug.
+    app_adapter_mismatch = true,
     app_not_active = true,
     app_not_found = true,
     duplicate_app_id = true,
@@ -285,6 +287,10 @@ local local_core = {}
 for name, fn in pairs(compatibility_core) do
     local_core[name] = fn
 end
+
+-- Voor sky_native.lua: de telefoon aanroepen en de tablet-functies zonder spiegeling.
+TsTabletCompatibilityClient.CallPhone = call_phone
+TsTabletCompatibilityClient.LocalCore = local_core
 
 -- Registratie: eerst de tablet, bij succes ook de telefoon. Het resultaat van de tablet telt.
 local function wrap_registration(name, mirror, definition_index)

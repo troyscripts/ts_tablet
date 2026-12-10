@@ -5,7 +5,7 @@ use_experimental_fxv2_oal 'yes'
 
 author 'TroyScripts (gebaseerd op Sky Phone van Sky-Systems, GPL-3.0)'
 description 'TS Tablet'
-version '0.2.0'
+version '0.2.1'
 
 
 shared_scripts {
@@ -81,6 +81,7 @@ client_scripts {
     'source/bridge/phones/client/high.lua',
     'source/bridge/phones/client/quasar.lua',
     'source/bridge/phones/client/yseries.lua',
+    'source/bridge/phones/client/sky_native.lua',
     'source/bridge/phones/client/lifecycle.lua',
 }
 
@@ -189,6 +190,7 @@ server_scripts {
     'source/bridge/phones/server/high.lua',
     'source/bridge/phones/server/quasar.lua',
     'source/bridge/phones/server/yseries.lua',
+    'source/bridge/phones/server/sky_native.lua',
     'source/bridge/phones/server/lifecycle.lua',
 }
 
