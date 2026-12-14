@@ -17,13 +17,15 @@ end
 
 local function subscription_settings()
     local subscription = settings().Subscription or {}
+    -- Standaardwaarden gelden als Config.Flitser ontbreekt (bijv. een oude config.lua na een update).
     return {
-        price = math.max(0, math.floor(tonumber(subscription.Price) or 0)),
+        price = math.max(0, math.floor(tonumber(subscription.Price) or 15000)),
         days = math.max(1, math.floor(tonumber(subscription.IntervalDays) or 7)),
         account = subscription.Account == "cash" and "cash" or "bank",
         allowAutoRenew = subscription.AllowAutoRenew ~= false,
         acceptSky = subscription.AcceptSkySubscription ~= false,
-        skyTable = type(subscription.SkyTable) == "string" and subscription.SkyTable or "",
+        skyTable = type(subscription.SkyTable) == "string" and subscription.SkyTable
+            or "sky_job_speed_camera_app_subscriptions",
     }
 end
 
@@ -56,6 +58,9 @@ local function load_cameras()
     local cameras = {}
     local source_settings = settings().Source or {}
     local table_name = source_settings.Table
+    if table_name == nil then
+        table_name = "sky_job_speedcams"
+    end
     if type(table_name) == "string" and table_name ~= "" and table_exists(table_name) then
         local where = source_settings.SkipBroken ~= false and " WHERE `durability` > 0" or ""
         local ok, rows = pcall(Bridge.Database.Query, ([[

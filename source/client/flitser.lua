@@ -90,7 +90,7 @@ local function warn(camera, distance)
         :gsub("{limit}", function() return tostring(camera.speedLimit or 0) end)
         :gsub("{distance}", function() return tostring(math.floor(distance)) end)
     Bridge.Notifications.Show(text.warningTitle or "Flitser", message, "warning", 6000)
-    if (Config.Flitser.Warnings or {}).Sound ~= false then
+    if ((Config.Flitser or {}).Warnings or {}).Sound ~= false then
         PlaySoundFrontend(-1, "CHECKPOINT_MISSED", "HUD_MINI_GAME_SOUNDSET", true)
     end
 end
