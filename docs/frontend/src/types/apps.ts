@@ -9,6 +9,7 @@ export type BuiltinPhoneAppId =
   | 'clock'
   | 'calendar'
   | 'weather'
+  | 'flitser'
   | 'health'
   | 'banking'
   | 'crypto'

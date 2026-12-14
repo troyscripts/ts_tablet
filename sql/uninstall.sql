@@ -73,6 +73,7 @@ DROP TABLE IF EXISTS `ts_tablet_feather_posts`;
 DROP TABLE IF EXISTS `ts_tablet_feather_profiles`;
 DROP TABLE IF EXISTS `ts_tablet_feather_reactions`;
 DROP TABLE IF EXISTS `ts_tablet_feather_reports`;
+DROP TABLE IF EXISTS `ts_tablet_flitser_subscriptions`;
 DROP TABLE IF EXISTS `ts_tablet_flare_matches`;
 DROP TABLE IF EXISTS `ts_tablet_flare_messages`;
 DROP TABLE IF EXISTS `ts_tablet_flare_profile_photos`;

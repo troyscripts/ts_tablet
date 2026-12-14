@@ -1772,3 +1772,14 @@ CREATE TABLE IF NOT EXISTS `ts_tablet_skypic_spotlight_reports` (
     FOREIGN KEY (`spotlight_id`) REFERENCES `ts_tablet_skypic_spotlights` (`id`) ON DELETE CASCADE,
     FOREIGN KEY (`reporter_profile_id`) REFERENCES `ts_tablet_skypic_profiles` (`id`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- TS Tablet: Flitser-app (abonnementen)
+CREATE TABLE IF NOT EXISTS `ts_tablet_flitser_subscriptions` (
+    `identifier` VARCHAR(80) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+    `paid_until` DATETIME NULL,
+    `auto_renew` TINYINT(1) NOT NULL DEFAULT 0,
+    `last_charge_at` DATETIME NULL,
+    `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    `updated_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    PRIMARY KEY (`identifier`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

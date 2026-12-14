@@ -38,6 +38,7 @@ import {
   Siren,
   HeartPulse,
   ChartCandlestick,
+  Gauge,
 } from 'lucide-vue-next'
 import { defineAsyncComponent, markRaw, shallowReactive } from 'vue'
 
@@ -78,6 +79,7 @@ import picstagramIcon from '@/assets/img/app-icons/picstagram.webp'
 import skyPicIcon from '@/assets/img/app-icons/skypic.jpg'
 import skyRideIcon from '@/assets/img/app-icons/skyride.webp'
 import knowayIcon from '@/assets/img/app-icons/knoway.svg'
+import flitserIcon from '@/assets/img/app-icons/flitser.svg'
 import musicIcon from '@/assets/img/app-icons/music.webp'
 import featherIcon from '@/assets/img/app-icons/feather.webp'
 import crewLinkIcon from '@/assets/img/app-icons/crewlink.webp'
@@ -416,6 +418,20 @@ export const PHONE_APPS = shallowReactive<PhoneAppDefinition[]>([
     id: 'knoway',
     labelKey: 'Apps.knoway.name',
     route: '/apps/knoway',
+  },
+  {
+    category: 'utilities',
+    component: markRaw(
+      defineAsyncComponent(() => import('@/views/apps/FlitserApp.vue')),
+    ),
+    dockOrder: null,
+    gridOrder: 43,
+    icon: markRaw(Gauge),
+    iconClass: '',
+    iconImage: flitserIcon,
+    id: 'flitser',
+    labelKey: 'Apps.flitser.name',
+    route: '/apps/flitser',
   },
   {
     category: 'social',

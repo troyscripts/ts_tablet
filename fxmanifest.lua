@@ -5,7 +5,7 @@ use_experimental_fxv2_oal 'yes'
 
 author 'TroyScripts (gebaseerd op Sky Phone van Sky-Systems, GPL-3.0)'
 description 'TS Tablet'
-version '0.2.1'
+version '0.2.2'
 
 
 shared_scripts {
@@ -58,6 +58,7 @@ client_scripts {
     'source/client/citywarn.lua',
     'source/client/weather.lua',
     'source/client/garage.lua',
+    'source/client/flitser.lua',
     'source/client/skyride.lua',
     'source/client/knoway.lua',
     'source/client/housing.lua',
@@ -166,6 +167,7 @@ server_scripts {
     'source/server/health.lua',
     'source/server/billing.lua',
     'source/server/garage.lua',
+    'source/server/flitser.lua',
     'source/server/housing.lua',
     'source/server/marketplace.lua',
     'source/server/pages.lua',

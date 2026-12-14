@@ -125,6 +125,7 @@ const DEFAULT_APP_NOTIFICATIONS: Record<
   citywarn: { enabled: true, sounds: true },
   companies: { enabled: true, sounds: true },
   'weazel-news': { enabled: true, sounds: true },
+  flitser: { enabled: true, sounds: true },
   'local-pages': { enabled: true, sounds: true },
   picstagram: { enabled: true, sounds: true },
   skypic: { enabled: true, sounds: true },

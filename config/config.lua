@@ -167,6 +167,7 @@ Config.Apps = {
     ["tower-stack"] = true,
     weather = true,
     ["weazel-news"] = true,
+    flitser = true, -- TS Tablet: Flitser-app (abonnement op flitserlocaties)
 }
 
 Config.TestData = {
@@ -280,6 +281,7 @@ Config.CellTowers = {
         phone = true, photos = true, picstagram = false, radio = true,
         settings = true, ["sky-flappy"] = true, skypic = false, skyride = false, knoway = false,
         snake = true, ["tower-stack"] = true, weather = false, ["weazel-news"] = false,
+        flitser = false,
     },
     -- Exceptions to offline apps. Ending calls and device controls always work.
     OnlineActions = {
@@ -642,6 +644,41 @@ Config.Garage = {
             helicopter = false,
         },
     },
+}
+
+-- TS Tablet: Flitser-app. Toont flitsers aan spelers met een abonnement en waarschuwt
+-- tijdens het rijden. De flitsers komen uit de database van een speedcam-script
+-- (standaard sky_policejob: tabel sky_job_speedcams) en/of uit ExtraCameras hieronder.
+Config.Flitser = {
+    Subscription = {
+        Price = 15000, -- prijs per periode
+        IntervalDays = 7, -- lengte van een periode in dagen
+        Account = "bank", -- bank of cash
+        AllowAutoRenew = true, -- spelers mogen automatisch verlengen aanzetten
+        AcceptSkySubscription = true, -- een actief abonnement in de Speed Cams-app van sky_policejob telt ook
+        SkyTable = "sky_job_speed_camera_app_subscriptions",
+    },
+    Source = {
+        Table = "sky_job_speedcams", -- leeg ("") = geen database, alleen ExtraCameras
+        SkipBroken = true, -- flitsers met durability 0 (kapot) niet tonen
+        CacheSeconds = 30,
+    },
+    -- Vaste flitsers voor servers zonder speedcam-script.
+    -- Voorbeeld: { name = "A2 Gemert", coords = vector3(215.0, -810.0, 30.7), heading = 90.0, speedLimit = 80 },
+    ExtraCameras = {},
+    Warnings = {
+        Enabled = true,
+        NotifyDistance = 150.0, -- meters vóór de flitser waarschuwen
+        ClearDistance = 180.0, -- pas opnieuw waarschuwen als je verder weg bent dan dit
+        OnlyInVehicle = true,
+        OnlyDriver = true,
+        MinimumSpeedKmh = 20.0,
+        RequireInFront = true, -- alleen flitsers vóór het voertuig
+        InFrontDot = 0.25,
+        Sound = true,
+        RefreshSeconds = 60, -- hoe vaak de lijst met flitsers opnieuw wordt opgehaald
+    },
+    RequestsPerMinute = 30,
 }
 
 Config.Housing = {

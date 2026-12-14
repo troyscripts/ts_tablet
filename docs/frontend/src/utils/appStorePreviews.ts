@@ -27,6 +27,7 @@ const APP_STORE_PREVIEW_STYLES = {
   messages: { accent: '#42d66d', surface: '#082117' },
   darkchat: { accent: '#845eff', surface: '#120c27' },
   garage: { accent: '#4d9dff', surface: '#0a1828' },
+  flitser: { accent: '#f5b300', surface: '#1b2430' },
   house: { accent: '#d4a25c', surface: '#21170c' },
   map: { accent: '#46c97c', surface: '#091f16' },
   skyride: { accent: '#f6c43d', surface: '#211a08' },

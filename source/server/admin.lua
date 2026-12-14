@@ -42,6 +42,7 @@ local BUILTIN_APPS = {
     ["tower-stack"] = true,
     weather = true,
     ["weazel-news"] = true,
+    flitser = true,
 }
 
 local DEFAULT_INSTALLED_APPS = {

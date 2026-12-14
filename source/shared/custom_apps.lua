@@ -50,6 +50,7 @@ local RESERVED_APP_IDS = {
     darkchat = true,
     feather = true,
     flare = true,
+    flitser = true,
     fliptok = true,
     garage = true,
     house = true,

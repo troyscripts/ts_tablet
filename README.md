@@ -33,6 +33,25 @@ laat instellen (zoals `jc_gym_app_sky`), zet je daarom op `ts_tablet`. Instellen
 `Config.CustomApps.PhoneSync`. Volledige uitleg en checklist:
 [README_SKY_PHONE.md](README_SKY_PHONE.md).
 
+## Flitser-app (abonnement)
+
+De app **Flitser** toont flitsers aan spelers met een abonnement en geeft een
+melding als ze er tijdens het rijden een naderen.
+
+- **Flitsers:** standaard live uit de tabel `sky_job_speedcams` van
+  sky_policejob (de speedcams die agenten neerzetten; kapotte flitsers worden
+  overgeslagen). Zonder dat script vul je `Config.Flitser.ExtraCameras`, of zet
+  je `Config.Flitser.Source.Table` op een andere tabel met dezelfde kolommen.
+- **Abonnement:** prijs, periode en rekening in `Config.Flitser.Subscription`
+  (standaard 15.000 per 7 dagen van de bank). Spelers kunnen automatisch
+  verlengen aanzetten; bij te weinig saldo gaat dat vanzelf uit. Wie al een
+  abonnement heeft in de Speed Cams-app van sky_policejob op de telefoon, heeft
+  ook toegang op de tablet (`AcceptSkySubscription`).
+- **Waarschuwing:** instellingen in `Config.Flitser.Warnings`.
+- Bestaande installatie: de tabel `ts_tablet_flitser_subscriptions` wordt bij
+  het starten automatisch aangemaakt. De app staat in de App Store van de tablet.
+  Uitzetten met `Config.Apps.flitser = false`.
+
 ## FiveM Enhanced
 
 De tablet werkt ook op FiveM Enhanced (`gta5enhanced`). De modellen voor

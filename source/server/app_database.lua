@@ -46,6 +46,7 @@ local table_owners = {
     { "ts_tablet_sms_", "messages" },
     { "ts_tablet_mail", "mail" },
     { "ts_tablet_notes", "notes" },
+    { "ts_tablet_flitser_", "flitser" },
 }
 
 local callback_owners = {
@@ -76,6 +77,7 @@ local callback_owners = {
     { "ts_tablet:crypto:", "crypto" },
     { "ts_tablet:garage:", "garage" },
     { "ts_tablet:housing:", "house" },
+    { "ts_tablet:flitser:", "flitser" },
 }
 
 local schema_by_app = {}
