@@ -182,6 +182,8 @@ end)
     Vereist: ts_tablet = true in CustomApps.TrustedAdapters van de telefoon (ingame config van de telefoon).
 ]]
 local BENIGN_PHONE_ERRORS = {
+    -- De app staat al op de telefoon via een eigen koppeling van het script (bv. lb-phone-compat).
+    app_adapter_mismatch = true,
     app_not_active = true,
     app_not_found = true,
     duplicate_app_id = true,
@@ -251,21 +253,21 @@ local function call_phone(export_name, ...)
     return call_phone_resource(current_phone(), export_name, ...)
 end
 
-local function mirror_add(owner_resource, definition)
-    local success, error_message = call_phone("AddCustomAppFromAdapter", owner_resource, definition)
-    if not success and error_message == "duplicate_app_id" then
-        return call_phone("UpdateCustomAppFromAdapter", owner_resource, definition)
-    end
-    return success, error_message
-end
-
+-- Eerst bijwerken, pas toevoegen als de telefoon de app nog niet kent. Zo meldt de
+-- telefoon geen "Rejected duplicate custom app" voor apps die het script daar zelf al
+-- heeft aangemeld; die geven app_adapter_mismatch en blijven op de telefoon zoals ze zijn.
 local function mirror_update(owner_resource, definition)
     local success, error_message = call_phone("UpdateCustomAppFromAdapter", owner_resource, definition)
     if not success and error_message == "app_not_found" then
         return call_phone("AddCustomAppFromAdapter", owner_resource, definition)
     end
+    if not success and error_message == "app_adapter_mismatch" then
+        return true
+    end
     return success, error_message
 end
+
+local mirror_add = mirror_update
 
 local function mirror_all()
     for _, record in pairs(provider_apps) do

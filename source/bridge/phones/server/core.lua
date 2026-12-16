@@ -206,7 +206,8 @@ TsTabletApps.NativeServerMirror = function(export_name, owner_resource, results,
         if not success and export_name == "AddCustomAppPolicy" and phone_error == "duplicate_app_id" then
             success, phone_error = call_phone(phone_resource, "UpdateCustomAppPolicyFromAdapter", owner_resource, ...)
         end
-        if not success and phone_error ~= "app_not_found" and phone_error ~= "duplicate_app_id" then
+        if not success and phone_error ~= "app_not_found" and phone_error ~= "duplicate_app_id"
+            and phone_error ~= "app_adapter_mismatch" then
             Bridge.Debug("warn", "[ts_tablet] %s:%s gaf een fout: %s.", phone_resource, phone_export,
                 tostring(phone_error))
         end
