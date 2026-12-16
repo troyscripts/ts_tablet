@@ -83,23 +83,53 @@ local function apply_runtime_config(payload)
     TriggerEvent("ts_tablet:configurator:updated", current_revision)
 end
 
-request_runtime = function()
-    if resync_running then return end
+-- Tijdens het inladen van het spel kan het antwoord langer dan CallbackTimeout duren
+-- (veel downloads tegelijk). Niet opgeven na één poging: opnieuw proberen op de achtergrond.
+local RETRY_DELAYS = { 5000, 10000, 20000, 30000, 60000 }
+local retry_scheduled = false
+
+local function fetch_runtime()
+    if resync_running then return true end
     resync_running = true
     repeat
         local before = current_revision
         local response = Bridge.Callbacks.Trigger("ts_tablet:configurator:runtime", {})
         if not response or not response.success or type(response.data) ~= "table" then
             resync_running = false
-            error("[ts_tablet] Phone configurator failed to load the client runtime configuration.")
+            return false
         end
         apply_runtime_config(response.data)
         if current_revision == before and current_revision < requested_revision then
             resync_running = false
-            error("[ts_tablet] Phone configurator received a stale recovery snapshot.")
+            return false
         end
     until current_revision >= requested_revision
     resync_running = false
+    return true
+end
+
+local function schedule_retry()
+    if retry_scheduled then return end
+    retry_scheduled = true
+    CreateThread(function()
+        local attempt = 0
+        while true do
+            attempt = attempt + 1
+            Wait(RETRY_DELAYS[math.min(attempt, #RETRY_DELAYS)])
+            if fetch_runtime() then
+                Bridge.Debug("info", "[ts_tablet] Phone configurator loaded the client runtime configuration after %d retries.", attempt)
+                break
+            end
+            Bridge.Debug("warn", "[ts_tablet] Phone configurator could not load the client runtime configuration yet (retry %d).", attempt)
+        end
+        retry_scheduled = false
+    end)
+end
+
+request_runtime = function()
+    if not fetch_runtime() then
+        schedule_retry()
+    end
 end
 
 RegisterNetEvent("ts_tablet:configurator:sync", function(payload)
