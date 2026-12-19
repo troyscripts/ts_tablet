@@ -1,6 +1,7 @@
 -- Geometry and palette contract generated alongside storage/phone_prop.
+-- 0.2.4: eigen modelnamen (ts_tablet_prop*), zodat de wereldweergave nooit de props van sky_phone oppakt.
 TsTabletProp = {
-    DefaultModel = "sky_phone_prop",
+    DefaultModel = "ts_tablet_prop",
     Frames = {
         black = true, blue = true, green = true, lavender = true, red = true,
         white = true, orange = true, yellow = true, lime = true, teal = true,
@@ -17,9 +18,9 @@ TsTabletProp = {
     Screen = { width = 0.0736, height = 0.1589, y = -0.0055, radius = 0.0081 },
 }
 for frame in pairs(TsTabletProp.Frames) do
-    TsTabletProp.Models[joaat(frame == "black" and "sky_phone_prop" or "sky_phone_prop_" .. frame)] = true
+    TsTabletProp.Models[joaat(frame == "black" and "ts_tablet_prop" or "ts_tablet_prop_" .. frame)] = true
 end
-TsTabletProp.Models[joaat("sky_phone_prop_burgundy")] = true
+TsTabletProp.Models[joaat("ts_tablet_prop_burgundy")] = true
 
 function TsTabletProp.DisplayEnabled()
     return type(Config) == "table" and type(Config.Animations) == "table"
@@ -28,9 +29,9 @@ end
 
 function TsTabletProp.Model(frame, configured)
     if not TsTabletProp.Models[joaat(configured)] then return configured end
-    if configured == "sky_phone_prop_burgundy" then return configured end
+    if configured == "ts_tablet_prop_burgundy" then return configured end
     local selected = TsTabletProp.Frames[frame] and frame or "black"
-    return selected == "black" and TsTabletProp.DefaultModel or "sky_phone_prop_" .. selected
+    return selected == "black" and TsTabletProp.DefaultModel or "ts_tablet_prop_" .. selected
 end
 
 -- Read the SOF header before forwarding client-provided compressed images.

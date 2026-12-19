@@ -58,6 +58,10 @@ Started 2026-12-08:
   calls and radio, no-signal notices in Phone and Messages, SIM icons served
   from the resource, database bridge on oxmysql exports), keeping the tablet
   layout, wording and the `ts_tablet` names.
+- 0.2.4: renamed the streamed cell tower models to `ts_tablet_cell_*` (files and
+  archetype names in `ts_tablet_cell_towers.ytyp`) and the phone-prop model names to
+  `ts_tablet_prop*`, so the tablet never shares model names with sky_phone. Saved
+  Phone Configurator settings with the old tower names are migrated at startup.
 
 ## Third-party components
 

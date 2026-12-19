@@ -202,11 +202,11 @@ files {
     'source/html/img/**',
     'source/html/sounds/**',
     'config/music/**',
-    'stream/sky_phone_cell_towers.ytyp',
+    'stream/ts_tablet_cell_towers.ytyp',
 }
 
 
-data_file 'DLC_ITYP_REQUEST' 'stream/sky_phone_cell_towers.ytyp'
+data_file 'DLC_ITYP_REQUEST' 'stream/ts_tablet_cell_towers.ytyp'
 
 ui_page 'source/html/index.html'
 

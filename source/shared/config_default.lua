@@ -177,10 +177,10 @@ Config.CellTowers = {
         RepairJobs = {}, -- Empty: everyone. Otherwise job names, e.g. { "mechanic" }.
         RepairSeconds = 10,
         Models = {
-            Tower = "sky_phone_cell_tower",
-            Door = "sky_phone_cell_door",
-            Intact = "sky_phone_cell_panel",
-            Damaged = "sky_phone_cell_panel_broken",
+            Tower = "ts_tablet_cell_tower",
+            Door = "ts_tablet_cell_door",
+            Intact = "ts_tablet_cell_panel",
+            Damaged = "ts_tablet_cell_panel_broken",
         },
         DoorOffset = vector3(-0.37945, -1.5499, 1.30), -- Door hinge relative to the mast origin.
         PanelOffset = vector3(0.0, 0.0, 0.0), -- Shared origin of both interior models.

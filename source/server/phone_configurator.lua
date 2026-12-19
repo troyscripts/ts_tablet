@@ -1482,6 +1482,60 @@ local function migrate_legacy_phone_prop()
     Bridge.Debug("info", "[ts_tablet] Migrated the legacy phone prop to prop_cs_tablet.", { always = true })
 end
 
+-- 0.2.4: zendmastmodellen heten nu ts_tablet_cell_* (eigen namen naast sky_phone).
+-- Zet opgeslagen oude standaardnamen om; eigen modelkeuzes blijven staan.
+local function migrate_cell_tower_models()
+    if not configurator_enabled then return end
+    local migration_name = "ts-tablet:configurator:cell-tower-models:v1"
+    local completed = Bridge.Database.Query(
+        "SELECT 1 FROM `ts_tablet_migrations` WHERE `name` = ? LIMIT 1",
+        { migration_name }
+    )
+    if completed[1] then return end
+
+    local row = read_stored_row()
+    local config_payload = decode_payload(row.config_payload, "config")
+    local towers = config_payload.CellTowers
+    local models = type(towers) == "table" and type(towers.Props) == "table" and towers.Props.Models
+    local migrated = 0
+    if type(models) == "table" then
+        for name, model in pairs(models) do
+            if type(model) == "string" and model:match("^sky_phone_cell_") then
+                models[name] = "ts_tablet_cell_" .. model:sub(#"sky_phone_cell_" + 1)
+                migrated = migrated + 1
+            end
+        end
+    end
+    local statements = {}
+    if migrated > 0 then
+        statements[#statements + 1] = {
+            query = ([[
+                UPDATE `%s`
+                SET `config_payload` = ?, `revision` = `revision` + 1
+                WHERE `id` = ?
+            ]]):format(TABLE_NAME),
+            params = { encode_payload(config_payload, "config"), CONFIG_ROW_ID },
+        }
+    end
+    statements[#statements + 1] = {
+        query = [[
+            INSERT IGNORE INTO `ts_tablet_migrations` (`name`, `source`, `stats`)
+            VALUES (?, ?, ?)
+        ]],
+        params = { migration_name, "ts-tablet", json.encode({ migrated = migrated }) },
+    }
+    if not Bridge.Database.Transaction(statements) then
+        error("[ts_tablet] Could not migrate the cell tower model names.")
+    end
+    if migrated == 0 then return end
+
+    apply_stored_row(read_stored_row())
+    apply_runtime_configuration()
+    TriggerEvent("ts_tablet:configurator:serverUpdated", revision)
+    TsTabletConfigurator.Broadcast(-1)
+    Bridge.Debug("info", "[ts_tablet] Migrated cell tower models to ts_tablet_cell_*.", { always = true })
+end
+
 local function migrate_blank_company_definitions()
     local migration_name = "ts-tablet:configurator:company-definition-defaults:v1"
     local completed = Bridge.Database.Query(
@@ -1796,6 +1850,7 @@ Bridge.Database.AfterMigration("ts_tablet", migrate_police_request_defaults)
 Bridge.Database.AfterMigration("ts_tablet", migrate_police_service_line_messaging)
 Bridge.Database.AfterMigration("ts_tablet", migrate_company_service_line_messaging)
 Bridge.Database.AfterMigration("ts_tablet", migrate_legacy_phone_prop)
+Bridge.Database.AfterMigration("ts_tablet", migrate_cell_tower_models)
 
 function TsTabletConfigurator.GetAdminData()
     local data = build_admin_data()
