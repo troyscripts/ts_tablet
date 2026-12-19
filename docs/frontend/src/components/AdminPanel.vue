@@ -56,7 +56,7 @@ import type {
   AdminDevice,
 } from '@/types/admin'
 import type { LaunchablePhoneAppDefinition } from '@/types/apps'
-import { SkyButton, SkyField, SkyProvider } from '@/ui'
+import { SkyButton, SkyField, SkyProvider, SkyToggle } from '@/ui'
 import { GENERAL_CONFIGURATOR_GROUPS } from '@/utils/adminConfiguratorGeneral'
 import {
   configuratorPathName,
@@ -354,6 +354,9 @@ const filteredConfiguratorSections = computed(() => {
       section.fields.some(
         (field) =>
           field.label.toLocaleLowerCase(phone.lang).includes(needle) ||
+          configuratorFieldLabel(field)
+            .toLocaleLowerCase(phone.lang)
+            .includes(needle) ||
           field.path.toLocaleLowerCase(phone.lang).includes(needle) ||
           configuratorStructureContains(field.structure, needle),
       ),
@@ -551,6 +554,11 @@ const configuratorEditorLabels = computed<AdminConfigEditorLabels>(() => ({
     ['Apps.skypic', phone.t('Apps.skypic.name')],
     ['CellTowers', phone.t('Cellular.group')],
     ['Phone.DisabledControls', t('configurator.phoneDisabledControlsLabel')],
+    [
+      'Companies.AutoCloseWhenNoStaffOnDuty',
+      t('configurator.companyAutoCloseLabel'),
+    ],
+    ['Companies.AutoOpenOnFirstDuty', t('configurator.companyAutoOpenLabel')],
     ...['Enabled', 'Towers', 'Props', 'OfflineApps', 'OnlineActions'].map(
       (key) => [`CellTowers.${key}`, phone.t(`Cellular.labels.${key}`)],
     ),
@@ -868,6 +876,10 @@ async function discardAndContinue(): Promise<void> {
   if (action) await runAction(action)
 }
 
+function configuratorFieldLabel(field: AdminConfiguratorField): string {
+  return configuratorEditorLabels.value.fieldNames?.[field.path] ?? field.label
+}
+
 function configuratorFieldKey(field: AdminConfiguratorField): string {
   return `${field.scope}:${field.path}`
 }
@@ -905,16 +917,6 @@ function updateConfiguratorInput(
   const target = event.target
   if (target instanceof HTMLInputElement) {
     updateConfiguratorField(field, target.value)
-  }
-}
-
-function updateConfiguratorToggle(
-  field: AdminConfiguratorField,
-  event: Event,
-): void {
-  const target = event.target
-  if (target instanceof HTMLInputElement) {
-    updateConfiguratorField(field, target.checked)
   }
 }
 
@@ -1971,6 +1973,7 @@ onBeforeUnmount(() => {
                     class="admin-panel-config-field"
                     :class="{
                       'is-structured': field.type === 'json',
+                      'is-toggle': field.type === 'boolean',
                       'is-dirty': Object.prototype.hasOwnProperty.call(
                         configuratorDrafts,
                         configuratorFieldKey(field),
@@ -1981,10 +1984,7 @@ onBeforeUnmount(() => {
                       v-if="!configuratorFieldRepeatsSection(field)"
                       class="admin-panel-config-field__copy"
                     >
-                      <strong>{{
-                        configuratorEditorLabels.fieldNames?.[field.path] ??
-                        field.label
-                      }}</strong>
+                      <strong>{{ configuratorFieldLabel(field) }}</strong>
                       <small
                         :title="
                           configuratorDescription(
@@ -2008,7 +2008,9 @@ onBeforeUnmount(() => {
                     </span>
 
                     <SkyField
-                      v-if="field.scope === 'media' && field.path === 'Provider'"
+                      v-if="
+                        field.scope === 'media' && field.path === 'Provider'
+                      "
                       component="div"
                       variant="control"
                       type="select"
@@ -2017,28 +2019,26 @@ onBeforeUnmount(() => {
                       :options="mediaProviderOptions"
                       :model-value="String(configuratorFieldValue(field) ?? '')"
                       :disabled="!admin.configurator.enabled || saving"
-                      @update:model-value="updateConfiguratorField(field, $event)"
+                      @update:model-value="
+                        updateConfiguratorField(field, $event)
+                      "
                     />
 
-                    <span
+                    <SkyToggle
                       v-else-if="field.type === 'boolean'"
-                      class="admin-panel-config-toggle"
-                    >
-                      <input
-                        type="checkbox"
-                        :aria-label="`${field.label} ${field.path}`"
-                        :checked="Boolean(configuratorFieldValue(field))"
-                        :disabled="!admin.configurator.enabled"
-                        @change="updateConfiguratorToggle(field, $event)"
-                      />
-                      <i></i>
-                    </span>
+                      :aria-label="`${configuratorFieldLabel(field)} ${field.path}`"
+                      :model-value="Boolean(configuratorFieldValue(field))"
+                      :disabled="!admin.configurator.enabled || saving"
+                      @update:model-value="
+                        updateConfiguratorField(field, $event)
+                      "
+                    />
 
                     <AdminConfigValueEditor
                       v-else-if="field.type === 'json'"
                       :model-value="configuratorFieldValue(field)"
                       :structure="field.structure"
-                      :aria-label="`${configuratorEditorLabels.fieldNames?.[field.path] ?? field.label} ${field.path}`"
+                      :aria-label="`${configuratorFieldLabel(field)} ${field.path}`"
                       :describe="configuratorDescription"
                       :labels="configuratorEditorLabels"
                       :disabled="!admin.configurator.enabled || saving"
@@ -4577,6 +4577,10 @@ button:disabled {
   background: var(--admin-field-background);
 }
 
+.admin-panel-config-field.is-toggle {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+
 .admin-panel-config-field.is-structured {
   grid-template-columns: minmax(0, 1fr);
   align-items: stretch;
@@ -4598,7 +4602,6 @@ button:disabled {
   gap: calc(3 * var(--admin-unit));
 }
 
-.admin-panel-config-field__copy strong,
 .admin-panel-config-field__copy code {
   overflow: hidden;
   text-overflow: ellipsis;
@@ -4606,6 +4609,8 @@ button:disabled {
 }
 
 .admin-panel-config-field__copy strong {
+  overflow-wrap: anywhere;
+  white-space: normal;
   font-size: calc(10 * var(--admin-unit));
   font-weight: 600;
 }

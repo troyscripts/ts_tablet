@@ -1,3 +1,5 @@
+Citizen.Await(TsTabletConfigurator.Ready)
+
 if Bridge.Inventory.Name ~= "tgiann" then
     return
 end

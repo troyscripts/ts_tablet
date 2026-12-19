@@ -30,8 +30,8 @@ Config = {}
 
 -- Core, framework and device
 Config.Bridge = {
-    Framework = "auto", -- auto, esx, qbox, qb
-    -- auto, ak47, codem, core, jaksam, jpr, lj, mf, one, origen, ox, ps, qb, qs, smx, tgiann, hex, esx
+    Framework = "auto", -- auto, standalone, esx, qbox, qb
+    -- auto, standalone, ak47, codem, core, jaksam, jpr, lj, mf, one, origen, ox, ps, qb, qs, smx, tgiann, hex, esx
     -- Compatibility aliases: qb-inv -> qb, qbox -> ox
     Inventory = "auto",
     Locale = "nl",
@@ -263,7 +263,7 @@ Config.Speaker = {
 -- also affects proximity/radio. The previous alive state is restored on unmute/end
 -- only if the player is not dead/downed. Yaca uses its phone-specific exports.
 Config.Calls = {
-    VoiceProvider = "pma", -- auto, yaca (alias: yaca-voice), pma (alias: pma-voice), saltychat (alias: salty)
+    VoiceProvider = "auto", -- auto (sky, pma, yaca, saltychat), or choose a provider explicitly
     RingSeconds = 30,
     ContactNameMaxLength = 80,
     ContactNotesMaxLength = 500,
@@ -333,7 +333,7 @@ Config.Radio = {
     -- Checks Config.Phone.Item on join and once per second for connected radio users only.
     -- Losing the last phone disconnects both frequencies, including background radio.
     RequirePhoneItem = true, -- false allows radio without a phone item, including auto-rejoin
-    VoiceProvider = "auto", -- auto, yaca, pma, saltychat
+    VoiceProvider = "auto", -- auto (sky, pma, yaca, saltychat), or choose a provider explicitly
     DefaultVolume = 50,
     HistoryLimit = 8,
     FrequencyMin = 0.1,
@@ -1486,6 +1486,11 @@ if IsDuplicityVersion() then
 
     Config.Companies = {
         Enabled = true,
+        -- Close unstaffed companies when enabled, at startup and when the last employee leaves duty.
+        -- While enabled, reopening requires at least one employee on duty.
+        AutoCloseWhenNoStaffOnDuty = false,
+        -- Set Available when the first employee goes on duty. Later arrivals leave the status alone.
+        AutoOpenOnFirstDuty = false,
         PageSize = 20,
         MaximumPageSize = 50,
         MaximumOpenRequestsPerSim = 5,

@@ -1,3 +1,5 @@
+Citizen.Await(TsTabletConfigurator.Ready)
+
 local required_methods = {
     "GetResourceName",
     "GetSlot",

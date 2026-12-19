@@ -5,7 +5,7 @@ use_experimental_fxv2_oal 'yes'
 
 author 'TroyScripts (gebaseerd op Sky Phone van Sky-Systems, GPL-3.0)'
 description 'TS Tablet'
-version '0.2.3'
+version '0.2.4'
 
 
 shared_scripts {
@@ -86,7 +86,6 @@ client_scripts {
 }
 
 server_scripts {
-    '@oxmysql/lib/MySQL.lua',
     'source/server/crypto_password.js',
     'config/config.lua',
     'config/media.lua',
@@ -196,6 +195,7 @@ server_scripts {
 
 files {
     'config/locales/*.lua',
+    'config/images/ts_tablet_sim_*.png',
     'source/html/index.html',
     'source/html/display.html',
     'source/html/assets/**',

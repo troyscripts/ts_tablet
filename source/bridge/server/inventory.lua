@@ -1,10 +1,12 @@
+Citizen.Await(TsTabletConfigurator.Ready)
+
 local framework_name = Bridge.Framework.GetName()
 local configured_inventory, selected_adapter = Bridge.Inventory.ResolveAdapter(Config.Bridge.Inventory, framework_name)
 
 if not selected_adapter then
     error(("[ts_tablet] Unsupported or unavailable inventory '%s'. Configure a supported inventory adapter."):format(tostring(configured_inventory)))
 end
-if GetResourceState(selected_adapter.resource) ~= "started" then
+if selected_adapter.resource and GetResourceState(selected_adapter.resource) ~= "started" then
     error(("[ts_tablet] Inventory '%s' is configured, but resource '%s' is not started.")
         :format(tostring(configured_inventory), selected_adapter.resource))
 end
@@ -37,7 +39,8 @@ end
 
 enforce_metadata_compatibility()
 
-AddEventHandler("ts_tablet:configurator:serverUpdated", enforce_metadata_compatibility)
+-- Reapply the active adapter limits after a Configurator save.
+Bridge.Inventory.EnforceMetadataCompatibility = enforce_metadata_compatibility
 
 function Bridge.Inventory.NormalizeItem(item, metadata_field, fallback_slot)
     if type(item) ~= "table" then

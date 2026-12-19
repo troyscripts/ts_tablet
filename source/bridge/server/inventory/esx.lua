@@ -1,3 +1,5 @@
+Citizen.Await(TsTabletConfigurator.Ready)
+
 if Bridge.Inventory.Name ~= "esx" and Bridge.Inventory.Name ~= "hex" then
     return
 end

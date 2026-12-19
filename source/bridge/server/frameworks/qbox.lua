@@ -1,3 +1,5 @@
+Citizen.Await(TsTabletConfigurator.Ready)
+
 if Bridge.Framework.Name ~= "qbox" then
     return
 end

@@ -1,3 +1,5 @@
+Citizen.Await(TsTabletConfigurator.Ready)
+
 if Bridge.Framework.Name ~= "esx" then
     return
 end
@@ -115,6 +117,14 @@ end
 function Bridge.Framework.GetBirthdate(source)
     local player = get_player(source)
     return player and (player.get("dateofbirth") or player.get("dob")) or nil
+end
+
+-- Older ESX versions use separate off-duty jobs and don't expose onDuty.
+-- Keep the existing GetJob contract for apps with their own duty policy.
+function Bridge.Framework.GetOnDutyJob(source)
+    local player = get_player(source)
+    local job = player and player.getJob()
+    if job and job.onDuty ~= false then return job.name end
 end
 
 function Bridge.Framework.GetJob(source)

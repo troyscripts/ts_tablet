@@ -370,6 +370,7 @@ const companiesFallbackLocales = {
     invalid_expiration: 'Choose a valid announcement expiration.',
     invalid_service: 'This service is no longer available.',
     invalid_status: 'That status change is not allowed.',
+    no_staff_on_duty: 'The company stays closed until someone is on duty.',
     messaging_unavailable: 'This company does not accept text messages.',
     no_sim: 'Insert a SIM card to continue.',
     not_authorized: 'You are not authorized for this company action.',
@@ -1034,6 +1035,9 @@ const adminPanelFallbackLocales = {
     ofDevices: '{count} of {total} devices',
   },
   configurator: {
+    companyAutoCloseLabel: 'Close automatically when no staff are on duty',
+    companyAutoOpenLabel:
+      'Set to Available when the first employee goes on duty',
     general: {
       title: 'General',
       body: 'Set up devices, SIM cards and the controls players use every day. These are the same settings as in the detail sections; changes share one draft until you save.',
@@ -1123,12 +1127,12 @@ const adminPanelFallbackLocales = {
           Framework: {
             label: 'Framework',
             description:
-              'Choose the running framework, or auto for detection. Restart ts_tablet after changing the framework.',
+              'Choose standalone to use Rockstar licenses and Phone wallets without a framework. Auto detects a running framework first. Restart ts_tablet after changes.',
           },
           Inventory: {
             label: 'Inventory',
             description:
-              'Choose the active inventory adapter. Restart ts_tablet after changing providers. Native ESX and hex cannot store unique phones or physical SIMs.',
+              'Standalone gives every player a phone without an inventory. Standalone, native ESX and hex disable unique phones and physical SIMs. Restart ts_tablet after changes.',
           },
           Locale: {
             label: 'Server language',
@@ -1306,6 +1310,10 @@ const adminPanelFallbackLocales = {
       companyName: 'Company name shown in Discover (maximum 32 characters).',
       companyLogo: 'Admin-managed company logo (HTTPS image URL).',
       companyCover: 'Admin-managed company cover photo (HTTPS image URL).',
+      companyAutoClose:
+        'Closes companies when the last employee goes off duty. This also applies when you enable the setting and when TS Tablet starts. At least one employee must be on duty to reopen.',
+      companyAutoOpen:
+        'Sets the company to Available when the first employee goes on duty. Later arrivals leave the status unchanged. Works independently of automatic closing.',
       companyCallRouting:
         'round_robin: ring available employees one at a time. ring_all: ring all available employees together; the first to answer gets the call. Requires call availability and MinimumGrade; busy or unreachable phones are skipped.',
       companyCallAttempts:
@@ -1849,6 +1857,7 @@ const adminPanelFallbackLocales = {
 const defaultLocales: LocaleTree = {
   Cellular: {
     noSignal: 'No signal',
+    actionNeedsSignal: 'No signal. Move within range of a cell tower.',
     onlineRequired:
       "This app needs mobile reception. Move into a cell tower's coverage area.",
     offlineAvailable: 'No signal. Offline functions remain available.',

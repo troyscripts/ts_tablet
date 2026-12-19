@@ -7,6 +7,47 @@ Bridge.Inventory = Bridge.Inventory or {}
 Bridge.Radio = Bridge.Radio or {}
 Bridge.Normalize = Bridge.Normalize or {}
 Bridge.Speaker = Bridge.Speaker or {}
+Bridge.Voice = {
+    resources = { yaca = "yaca-voice", pma = "pma-voice", saltychat = "saltychat", sky = "sky_voice" }
+}
+
+function Bridge.Framework.Resolve(configured)
+    if configured ~= "auto" then
+        return configured
+    end
+
+    if GetResourceState("es_extended") == "started" then
+        return "esx"
+    end
+    if GetResourceState("qbx_core") == "started" then
+        return "qbox"
+    end
+    if GetResourceState("qb-core") == "started" then
+        return "qb"
+    end
+
+    -- No supported framework is running: use the standalone adapter.
+    return "standalone"
+end
+
+local voice_aliases = { ["yaca-voice"] = "yaca", ["pma-voice"] = "pma", salty = "saltychat" }
+local voice_order = { "sky", "pma", "yaca", "saltychat" }
+
+local function started_voice(provider)
+    local resource = Bridge.Voice.resources[provider]
+    if resource and GetResourceState(resource) == "started" then return provider end
+end
+
+function Bridge.Voice.Resolve(configured)
+    if configured ~= "auto" then
+        local provider = voice_aliases[configured] or configured
+        return (provider == "pma" and started_voice("sky")) or started_voice(provider)
+    end
+    for _, provider in ipairs(voice_order) do
+        local selected = started_voice(provider)
+        if selected then return selected end
+    end
+end
 
 function Bridge.Normalize.FiniteNumber(value)
     local number = tonumber(value)

@@ -4,28 +4,9 @@ local qb
 local esx_player_data
 local qb_metadata
 
-local function resolve_framework()
-    local configured = Config.Bridge.Framework
-    if configured ~= "auto" then
-        return configured
-    end
-
-    if GetResourceState("es_extended") == "started" then
-        return "esx"
-    end
-    if GetResourceState("qbx_core") == "started" then
-        return "qbox"
-    end
-    if GetResourceState("qb-core") == "started" then
-        return "qb"
-    end
-
-    return nil
-end
-
 local function refresh_framework()
-    local resolved = resolve_framework()
-    if resolved ~= "esx" and resolved ~= "qbox" and resolved ~= "qb" then
+    local resolved = Bridge.Framework.Resolve(Config.Bridge.Framework)
+    if resolved ~= "esx" and resolved ~= "qbox" and resolved ~= "qb" and resolved ~= "standalone" then
         error("[ts_tablet] No supported framework is running. Configure Config.Bridge.Framework.")
     end
     if resolved == framework_name then
@@ -156,6 +137,11 @@ function Bridge.Framework.Notify(title, message, notification_type, duration)
     if framework_name == "qb" then
         qb = qb or exports["qb-core"]:GetCoreObject()
         qb.Functions.Notify(message, notification_type, duration)
+        return
+    end
+
+    if framework_name == "standalone" then
+        Bridge.Notifications.Show(title, message, notification_type, duration)
         return
     end
 

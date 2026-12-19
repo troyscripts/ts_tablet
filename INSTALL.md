@@ -2,9 +2,9 @@
 
 Use the published **release package** with its built UI. GitHub's automatic Source code ZIP is not the installed package. Copy the complete `ts_tablet` folder into `resources/`; keep its name. Stop another phone resource handling the same item.
 
-Required: oxmysql, ESX/QBCore/Qbox, a supported inventory and YACA/PMA Voice/SaltyChat. This Phone has its own adapters; Base and Jobs Base are not dependencies.
+TS Tablet requires `oxmysql`. For calls and radio, start Sky Voice, PMA Voice, YACA or SaltyChat. Use ESX, QBCore or Qbox with a supported inventory, or follow the [standalone setup](#standalone-mode) to run without either.
 
-1. Register the phone item and, when physical SIM mode is enabled, `ts_tablet_sim_registered` and `ts_tablet_sim_anonymous`. Use your inventory's exact definitions and copy `config/images` icons. Unique devices/SIMs require supported metadata handling. **The ox use exports belong only in ox_inventory.**
+1. If using an inventory resource, register the phone item and, when physical SIM mode is enabled, `ts_tablet_sim_registered` and `ts_tablet_sim_anonymous`. Use your inventory's exact definitions and copy `config/images` icons. Unique devices/SIMs require supported metadata handling. **The ox use exports belong only in ox_inventory.**
 2. Put both lines before Phone starts in `server.cfg`:
 
 ```cfg
@@ -12,11 +12,23 @@ add_ace resource.ts_tablet command.add_ace allow
 add_ace resource.ts_tablet command.remove_ace allow
 ```
 
-3. Start oxmysql, framework, inventory and selected voice provider, then `ensure ts_tablet`. Verify administrator ACE membership matches `Config.CommandPermissions`; Base's ACE setup does not grant Phone access.
+3. Start `oxmysql` and your selected providers, then `ensure ts_tablet`. Verify that administrator ACE membership matches `Config.CommandPermissions`.
 4. With `Config.PhoneConfigurator.Enabled = true`, use `/phonepanel > Phone configurator`. Check framework, inventory, language, phone/SIM/unique-device mode and voice, then save with the checkmark. Managed Part 2/media file values are ignored in SQL mode. Part 1 remains file-owned.
 5. Fully restart after startup permission/provider changes and reconnect. Migrations normally run automatically; a manual SQL import is not required. Test item use, SIM/device identity, a two-player call/message and persistence.
 
 Back up SQL/configuration and persistent files before updating. Merge settings and retain devices/accounts. Complete provider compatibility checks before enabling unique devices or physical SIMs.
+
+## Standalone mode
+
+To run without a framework or inventory, start `oxmysql` and your voice provider before `ts_tablet`. Under **/phonepanel → Phone configurator → General**, select `standalone` for both framework and inventory, save and restart TS Tablet. In file mode, set `Config.Bridge.Framework` and `Config.Bridge.Inventory` to `"standalone"`. With automatic detection, TS Tablet uses standalone mode if no supported framework has started. It selects the virtual inventory when it also finds no compatible inventory.
+
+Each Rockstar license gets a virtual phone and persistent cash and bank balances. Press the phone key (default `F1`) to open it. Skip inventory item setup. The virtual inventory disables unique devices and physical SIM cards. Disable Garage unless you set `Config.Garage.System = "custom"` and supply the vehicle table and owner column.
+
+To change starting balances for new wallets, set `ts_tablet_start_cash` (default `1000`) and `ts_tablet_start_bank` (default `10000`) in `server.cfg` before starting TS Tablet. Existing balances stay intact.
+
+Run `phonemoney <player ID> <cash|bank> <amount>` in the server console for an online player. Use a negative amount to subtract funds. In-game use requires the dedicated `ts_tablet.phonemoney` ACE. Only grant it to trusted administrators, for example with `add_ace group.admin ts_tablet.phonemoney allow`.
+
+## More setup guides
 
 For optional physical cell towers, copy `config/images/radiotowerparts.png` to your inventory's image directory when registering the repair item. Use the existing inventory icon for `lockpick`. [Physical tower item setup](https://www.sky-systems.net/docs/scripts/free-phone/inventory-items#physical-tower-items)
 

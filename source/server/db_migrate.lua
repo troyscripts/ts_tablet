@@ -1,3 +1,5 @@
+Citizen.Await(TsTabletConfigurator.Ready)
+
 local legacy_accounts = Bridge.Database.Query([[
     SELECT TABLE_NAME AS `name`
     FROM INFORMATION_SCHEMA.TABLES
@@ -754,6 +756,18 @@ local schema = {
             { name = "idx_ts_tablet_bank_reference", columns = "(`reference`)" },
         },
         tableOptions = "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci",
+    },
+    {
+        name = "ts_tablet_standalone_wallets",
+        columns = {
+            { name = "owner_identifier", type = "VARCHAR(80) NOT NULL" },
+            { name = "cash", type = "BIGINT NOT NULL DEFAULT 0" },
+            { name = "bank", type = "BIGINT NOT NULL DEFAULT 0" },
+            { name = "created_at", type = "DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP" },
+            { name = "updated_at", type = "DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP" },
+        },
+        primaryKey = "owner_identifier",
+        tableOptions = "ENGINE=InnoDB",
     },
     {
         name = "ts_tablet_health_daily",

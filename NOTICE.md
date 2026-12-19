@@ -5,6 +5,7 @@ TS Tablet (`ts_tablet`) is a modified version of **Sky Phone** by Sky-Systems.
 - Upstream project: https://github.com/sky-systems/sky_phone
 - Based on upstream commit: `e8d3d0897d14264c5fc86c8a245f142e72504dff` (Sky Phone 1.6.1),
   with the fixes and features of Sky Phone 1.6.2, 1.6.3 and 1.7.0 merged in (0.2.0)
+  and Sky Phone 1.8.0 (`21a28beb5416e09817c6f672ece71f289b6f460e`) merged in (0.2.4)
 - Upstream license: GNU General Public License v3.0 (see `LICENSE`)
 - This modified version is also licensed under GPL-3.0. The complete source
   code, including the frontend, is in this repository.
@@ -52,6 +53,11 @@ Started 2026-12-08:
 - 0.2.0: running next to a phone (`Config.CustomApps.PhoneSync`): compat apps
   are shown on the tablet and mirrored to the phone (e.g. sky_phone) without
   changing the phone resource. See `README_SKY_PHONE.md`.
+- 0.2.4: merged the Sky Phone 1.8.0 changes (standalone mode without a
+  framework or inventory, automatic company open/close on duty, Sky Voice for
+  calls and radio, no-signal notices in Phone and Messages, SIM icons served
+  from the resource, database bridge on oxmysql exports), keeping the tablet
+  layout, wording and the `ts_tablet` names.
 
 ## Third-party components
 
